@@ -110,6 +110,26 @@ export const KNOWLEDGE_OPERATION_TYPES = ["CREATE_DRAFT", "PUBLISH"] as const;
 
 export const LANGUAGES = ["es", "en", "zh"] as const;
 
+export const WORKFLOW_STATES = [
+  "NEW",
+  "CLASSIFIED",
+  "ASSIGNED",
+  "COLLECTING_EVIDENCE",
+  "KNOWLEDGE_REVIEW",
+  "RECOMMENDATION_READY",
+  "APPROVAL_PENDING",
+  "APPROVED",
+  "REJECTED",
+  "EXECUTED",
+  "LESSON_PENDING",
+  "KNOWLEDGE_UPDATE_PENDING",
+  "CLOSED",
+] as const;
+
+export const SLA_LEVELS = ["NONE", "YELLOW", "RED", "CRITICAL"] as const;
+
+export const RECOMMENDATION_STATUSES = ["PENDING", "ACCEPTED", "MODIFIED", "REJECTED"] as const;
+
 /** Allowed next statuses for a case (mirrors the backend state machine). */
 export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],

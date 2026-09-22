@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", key: "dashboard", icon: "▦" },
   { href: "/employees", key: "employees", icon: "◉" },
   { href: "/cases", key: "cases", icon: "▤" },
+  { href: "/workflows", key: "workflows", icon: "⇄" },
   { href: "/approvals", key: "approvals", icon: "✓" },
   { href: "/tasks", key: "tasks", icon: "☑" },
   { href: "/audit", key: "audit", icon: "▣" },

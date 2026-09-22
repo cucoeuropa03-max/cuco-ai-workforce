@@ -137,3 +137,65 @@ class KnowledgePublicationStatus(str, Enum):
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
 
+
+class WorkflowState(str, Enum):
+    """Phase 5 workflow lifecycle — the rule-based path a case walks.
+
+    This is a workflow-level state and coexists with the Phase 1 ``CaseStatus``
+    (which the Case Engine still manages). The Workflow Engine advances this
+    state; it does not rewrite the Phase 1 case status.
+    """
+    NEW = "NEW"
+    CLASSIFIED = "CLASSIFIED"
+    ASSIGNED = "ASSIGNED"
+    COLLECTING_EVIDENCE = "COLLECTING_EVIDENCE"
+    KNOWLEDGE_REVIEW = "KNOWLEDGE_REVIEW"
+    RECOMMENDATION_READY = "RECOMMENDATION_READY"
+    APPROVAL_PENDING = "APPROVAL_PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    EXECUTED = "EXECUTED"
+    LESSON_PENDING = "LESSON_PENDING"
+    KNOWLEDGE_UPDATE_PENDING = "KNOWLEDGE_UPDATE_PENDING"
+    CLOSED = "CLOSED"
+
+
+class WorkflowEventType(str, Enum):
+    """Events recorded on the workflow timeline."""
+    STATE_CHANGE = "STATE_CHANGE"
+    ASSIGNMENT = "ASSIGNMENT"
+    KNOWLEDGE_SEARCH = "KNOWLEDGE_SEARCH"
+    EVIDENCE_ADDED = "EVIDENCE_ADDED"
+    RECOMMENDATION_CREATED = "RECOMMENDATION_CREATED"
+    APPROVAL_TRIGGERED = "APPROVAL_TRIGGERED"
+    HUMAN_DECISION = "HUMAN_DECISION"
+    LESSON_CANDIDATE = "LESSON_CANDIDATE"
+    ESCALATION = "ESCALATION"
+    SLA_ALERT = "SLA_ALERT"
+
+
+class SLALevel(str, Enum):
+    NONE = "NONE"
+    YELLOW = "YELLOW"
+    RED = "RED"
+    CRITICAL = "CRITICAL"
+
+
+class RecommendationStatus(str, Enum):
+    """A recommendation is advice only — never a decision or an execution."""
+    PENDING = "PENDING"
+    ACCEPTED = "ACCEPTED"
+    MODIFIED = "MODIFIED"
+    REJECTED = "REJECTED"
+
+
+class LessonCandidateStatus(str, Enum):
+    PENDING = "PENDING"
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+
+
+class EvidenceStatus(str, Enum):
+    REQUIRED = "REQUIRED"
+    PROVIDED = "PROVIDED"
+

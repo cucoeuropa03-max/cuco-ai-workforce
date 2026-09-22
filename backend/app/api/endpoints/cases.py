@@ -13,9 +13,11 @@ from app.schemas.case import (
     CaseUpdate,
 )
 from app.schemas.knowledge import CaseKnowledgeResponse
+from app.schemas.workflow import WorkflowDetailResponse
 from app.services.audit import AuditService
 from app.services.case import CaseService
 from app.services.knowledge_service import KnowledgeService
+from app.services.workflow import WorkflowEngine
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -86,3 +88,8 @@ def case_audit(case_id: int, db: Session = Depends(get_db)) -> list[AuditRead]:
 @router.get("/{case_id}/knowledge", response_model=CaseKnowledgeResponse)
 def case_knowledge(case_id: int, db: Session = Depends(get_db)) -> CaseKnowledgeResponse:
     return KnowledgeService().case_knowledge(db, case_id)
+
+
+@router.get("/{case_id}/workflow", response_model=WorkflowDetailResponse)
+def case_workflow(case_id: int, db: Session = Depends(get_db)) -> WorkflowDetailResponse:
+    return WorkflowEngine().detail_for_case(db, case_id)

@@ -1,0 +1,18 @@
+# Phase 5 SLA rules — per-case-type window (hours) and alert thresholds.
+# Alert level is computed from the fraction of the window already elapsed:
+#   >= critical_ratio -> CRITICAL, >= red_ratio -> RED, >= yellow_ratio -> YELLOW.
+
+sla:
+  RETURN:
+    hours: 48
+  REFUND:
+    hours: 24
+  DISPUTE:
+    hours: 12
+  DEFAULT:
+    hours: 48
+
+alerts:
+  yellow_ratio: 0.5
+  red_ratio: 0.8
+  critical_ratio: 1.0

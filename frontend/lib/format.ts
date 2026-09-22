@@ -6,7 +6,9 @@ import type {
   KnowledgePublicationStatus,
   KnowledgeStatus,
   RiskLevel,
+  SLALevel,
   TaskStatus,
+  WorkflowState,
 } from "@/types";
 
 export type BadgeTone =
@@ -165,6 +167,49 @@ export function publicationStatusTone(status: KnowledgePublicationStatus): Badge
     case "PENDING":
       return "amber";
     case "CANCELLED":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function workflowStateTone(state: WorkflowState): BadgeTone {
+  switch (state) {
+    case "CLOSED":
+    case "APPROVED":
+    case "EXECUTED":
+      return "green";
+    case "REJECTED":
+      return "red";
+    case "APPROVAL_PENDING":
+    case "LESSON_PENDING":
+    case "KNOWLEDGE_UPDATE_PENDING":
+      return "amber";
+    case "COLLECTING_EVIDENCE":
+    case "KNOWLEDGE_REVIEW":
+      return "orange";
+    case "RECOMMENDATION_READY":
+      return "blue";
+    case "ASSIGNED":
+      return "teal";
+    case "CLASSIFIED":
+      return "purple";
+    case "NEW":
+      return "blue";
+    default:
+      return "gray";
+  }
+}
+
+export function slaLevelTone(level: SLALevel): BadgeTone {
+  switch (level) {
+    case "CRITICAL":
+      return "red";
+    case "RED":
+      return "orange";
+    case "YELLOW":
+      return "amber";
+    case "NONE":
       return "gray";
     default:
       return "gray";

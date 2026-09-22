@@ -18,21 +18,32 @@ from app.models.enums import (
     CasePriority,
     CaseStatus,
     CaseType,
+    EvidenceStatus,
     KnowledgeOperationType,
     KnowledgePublicationStatus,
     KnowledgeQueryStatus,
     KnowledgeStatus,
+    LessonCandidateStatus,
+    RecommendationStatus,
     RiskLevel,
+    SLALevel,
     TaskStatus,
     WeKnoraMode,
+    WorkflowEventType,
+    WorkflowState,
 )
+from app.models.evidence import Evidence
 from app.models.knowledge_access_scope import KnowledgeAccessScope
 from app.models.knowledge_publication import KnowledgePublication
 from app.models.knowledge_query import KnowledgeQuery
 from app.models.knowledge_reference import KnowledgeReference
 from app.models.kpi_definition import KpiDefinition
+from app.models.lesson_candidate import LessonCandidate
 from app.models.permission import Permission
+from app.models.recommendation import Recommendation
 from app.models.task import Task
+from app.models.workflow import Workflow
+from app.models.workflow_event import WorkflowEvent
 
 __all__ = [
     "Case",
@@ -47,6 +58,11 @@ __all__ = [
     "KnowledgeQuery",
     "KnowledgeAccessScope",
     "KnowledgePublication",
+    "Workflow",
+    "WorkflowEvent",
+    "Recommendation",
+    "LessonCandidate",
+    "Evidence",
     "CaseStatus",
     "CasePriority",
     "RiskLevel",
@@ -63,4 +79,10 @@ __all__ = [
     "KnowledgeQueryStatus",
     "KnowledgeOperationType",
     "KnowledgePublicationStatus",
+    "WorkflowState",
+    "WorkflowEventType",
+    "SLALevel",
+    "RecommendationStatus",
+    "LessonCandidateStatus",
+    "EvidenceStatus",
 ]

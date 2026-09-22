@@ -412,3 +412,130 @@ export interface ChangeProposalResponse {
   approval: Approval;
   publication: KnowledgePublication;
 }
+
+// ---- Phase 5: AI Workflow Engine ----
+
+export type WorkflowState =
+  | "NEW"
+  | "CLASSIFIED"
+  | "ASSIGNED"
+  | "COLLECTING_EVIDENCE"
+  | "KNOWLEDGE_REVIEW"
+  | "RECOMMENDATION_READY"
+  | "APPROVAL_PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "EXECUTED"
+  | "LESSON_PENDING"
+  | "KNOWLEDGE_UPDATE_PENDING"
+  | "CLOSED";
+
+export type WorkflowEventType =
+  | "STATE_CHANGE"
+  | "ASSIGNMENT"
+  | "KNOWLEDGE_SEARCH"
+  | "EVIDENCE_ADDED"
+  | "RECOMMENDATION_CREATED"
+  | "APPROVAL_TRIGGERED"
+  | "HUMAN_DECISION"
+  | "LESSON_CANDIDATE"
+  | "ESCALATION"
+  | "SLA_ALERT";
+
+export type SLALevel = "NONE" | "YELLOW" | "RED" | "CRITICAL";
+
+export type RecommendationStatus = "PENDING" | "ACCEPTED" | "MODIFIED" | "REJECTED";
+
+export type LessonCandidateStatus = "PENDING" | "ACCEPTED" | "REJECTED";
+
+export type EvidenceStatus = "REQUIRED" | "PROVIDED";
+
+export interface Workflow {
+  id: number;
+  case_id: number;
+  current_state: WorkflowState;
+  assigned_agent: string | null;
+  escalation_level: number;
+  escalation_reason: string | null;
+  sla_due_at: string | null;
+  sla_level: SLALevel;
+  started_at: string;
+  closed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface WorkflowEvent {
+  id: number;
+  workflow_id: number;
+  case_id: number;
+  event_type: WorkflowEventType;
+  from_state: WorkflowState | null;
+  to_state: WorkflowState | null;
+  description: string | null;
+  data: Record<string, unknown> | null;
+  performed_by: string | null;
+  timestamp: string;
+}
+
+export interface EvidenceItem {
+  id: number;
+  case_id: number;
+  name: string;
+  status: EvidenceStatus;
+  note: string | null;
+  provided_by: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface Recommendation {
+  id: number;
+  case_id: number;
+  agent_id: number | null;
+  recommendation: string;
+  confidence: number;
+  risk_level: RiskLevel;
+  knowledge_refs: unknown[] | null;
+  status: RecommendationStatus;
+  created_by: string | null;
+  decided_by: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface LessonCandidate {
+  id: number;
+  case_id: number;
+  recommendation_id: number | null;
+  human_modification: string | null;
+  proposed_change: string | null;
+  target_scope_code: string | null;
+  status: LessonCandidateStatus;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface WorkflowDetail {
+  workflow: Workflow;
+  events: WorkflowEvent[];
+  evidence: EvidenceItem[];
+  recommendation: Recommendation | null;
+  lesson_candidates: LessonCandidate[];
+}
+
+export interface WorkflowListResponse {
+  items: Workflow[];
+  total: number;
+}
+
+export interface LessonCandidateListResponse {
+  items: LessonCandidate[];
+  total: number;
+}

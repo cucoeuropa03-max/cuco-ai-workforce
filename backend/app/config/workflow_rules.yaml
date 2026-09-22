@@ -1,0 +1,16 @@
+# Phase 5 workflow routing + escalation rules (never hardcoded in code).
+# Agents are referenced by employee_code.
+
+routing:
+  RETURN: AGT-RET
+  REFUND: AGT-RFD
+  DISPUTE: AGT-DSP
+  UNKNOWN: AGT-COO
+  KNOWLEDGE: AGT-COO
+  OTHER: AGT-COO
+
+# Conditions under which a case is escalated to the AI COO.
+escalation:
+  risk_levels: [L4, L5]
+  knowledge_conflict: true
+  exceptions: true

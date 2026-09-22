@@ -38,6 +38,17 @@ tasks, knowledge, learning) and integrate with external systems.
 - **After changing the WeKnora adapter**, run the integration tests and the full
   regression suite.
 
+## Workflow (Phase 5) rules
+
+- The Workflow Engine is **rule-based only** — no AI reasoning, no Claude /
+  DeepSeek / Cumora / DingTalk / marketplace / Odoo calls.
+- A **Recommendation is advice, never a decision or an execution.** Agents never
+  approve or execute; human approval remains mandatory.
+- **Never auto-update knowledge.** A human modification of a recommendation only
+  produces a `LessonCandidate`; it never writes knowledge.
+- Workflow logic lives in `backend/app/config/*.yaml` — never hardcode routing,
+  state transitions, SLA or evidence rules.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -51,8 +62,8 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 4 — WeKnora Knowledge Integration.** Phases 0–3 (foundation, Case
-Engine, AI Organization, Approval Center) are complete. The knowledge layer
-treats WeKnora as the single knowledge platform (Mock by default). Do not add
-production knowledge connections or knowledge writes without explicit
+**Phase 5 — AI Workflow Engine.** Phases 0–4 (foundation, Case Engine, AI
+Organization, Approval Center, WeKnora Integration) are complete. The workflow
+engine connects Case · Knowledge · Approval · Agent with rule-based execution
+only. Do not add AI reasoning or production integrations without explicit
 instruction.

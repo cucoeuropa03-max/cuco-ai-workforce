@@ -4,10 +4,10 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 4 — WeKnora Knowledge Integration.** The system has
-> a Case → Task → Audit Log workflow, an AI-employee organization, an
-> approval/governance layer, and a knowledge layer that treats WeKnora as the
-> single source of truth (Mock by default). No AI reasoning engines or
+> **Current status: Phase 5 — AI Workflow Engine.** The system has a
+> Case → Task → Audit Log workflow, an AI-employee organization, an
+> approval/governance layer, a knowledge layer (WeKnora, Mock by default), and a
+> rule-based workflow engine connecting them. No AI reasoning engines or
 > production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
 > governance rules.
 
@@ -141,6 +141,31 @@ API: `GET /api/v1/integrations/weknora/health|knowledge-bases`,
 `POST /api/v1/knowledge/change-proposals|publications`,
 `GET /api/v1/knowledge/publications/{id}`,
 `POST /api/v1/knowledge/publications/{id}/retry`.
+
+## AI Workflow Engine (Phase 5)
+
+The Workflow Engine connects **Case · Knowledge · Approval · Agent** into one
+rule-based pipeline (no AI reasoning, no external AI/platform calls):
+
+- **13 workflow states** (`NEW → … → CLOSED`) tracked on a `Workflow` entity,
+  independent of the Phase 1 `CaseStatus`.
+- **Routing (RULE 001–004)** — `RETURN→AGT-RET`, `REFUND→AGT-RFD`,
+  `DISPUTE→AGT-DSP`, `UNKNOWN/OTHER/KNOWLEDGE→AGT-COO`.
+- **Config-driven** — `workflow_rules.yaml`, `workflow_states.yaml`,
+  `sla_rules.yaml`, `evidence_templates.yaml` (zero hardcoded logic).
+- **Recommendation** — advice only, never a decision/execution. A human
+  modification produces a `LessonCandidate` (knowledge is never updated
+  directly).
+- **SLA engine** — RETURN 48h / REFUND 24h / DISPUTE 12h with YELLOW/RED/
+  CRITICAL alerts.
+- **Timeline + audit** — every transition/action is recorded.
+
+See [docs/workflow_engine.md](docs/workflow_engine.md).
+
+API: `POST/GET /api/v1/workflows`, `GET /api/v1/workflows/{id}`,
+`POST .../{id}/transition|escalate|collect-evidence|evidence|complete-evidence|knowledge-review|recommendation|decision|decide-recommendation|execute|resolve-lesson|close|refresh-sla`,
+`GET /api/v1/cases/{id}/workflow`, `GET /api/v1/lesson-candidates`,
+`POST /api/v1/lesson-candidates/{id}/accept|reject`, `GET /api/v1/sla/overdue`.
 
 ## Folders
 

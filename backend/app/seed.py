@@ -60,7 +60,7 @@ _AGENT_SPECS = [
         "description": "Chief operating officer of the AI workforce.",
         "responsibilities": ["Case Classification", "Case Assignment", "Risk Monitoring", "SLA Monitoring", "Approval Creation", "Knowledge Governance", "Lesson Review", "Operations Dashboard"],
         "restrictions": ["Cannot refund", "Cannot compensate", "Cannot replace products", "Cannot submit disputes"],
-        "permissions": ["CASE_VIEW", "CASE_ASSIGN", "TASK_ASSIGN", "APPROVAL_CREATE", "KNOWLEDGE_REVIEW", "AUDIT_VIEW"],
+        "permissions": ["CASE_VIEW", "CASE_ASSIGN", "TASK_ASSIGN", "APPROVAL_CREATE", "KNOWLEDGE_REVIEW", "KNOWLEDGE_VIEW", "AUDIT_VIEW"],
         "kpis": ["Assigned Cases", "Open Cases", "Overdue Cases", "Approval Backlog", "Knowledge Review Backlog"],
     },
     {
@@ -68,7 +68,7 @@ _AGENT_SPECS = [
         "description": "Handles return requests.",
         "responsibilities": ["Return Requests", "Return Eligibility", "Evidence Collection", "Return Tracking", "Warehouse Follow-up"],
         "restrictions": ["Cannot approve refunds", "Cannot close cases", "Cannot issue RMAs"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
         "kpis": ["Return Cases", "Evidence Collection Rate", "Case Age"],
     },
     {
@@ -76,7 +76,7 @@ _AGENT_SPECS = [
         "description": "Handles refund requests.",
         "responsibilities": ["Refund Requests", "Refund Analysis", "Refund Status", "Risk Assessment", "Approval Suggestions"],
         "restrictions": ["Cannot execute refunds", "Cannot modify amounts", "Cannot close cases"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
         "kpis": ["Refund Cases", "Approval Requests Created", "High Risk Cases"],
     },
     {
@@ -84,7 +84,7 @@ _AGENT_SPECS = [
         "description": "Handles dispute cases.",
         "responsibilities": ["Dispute Cases", "Chargebacks", "Evidence Packages", "Deadline Monitoring", "Platform Risk Analysis"],
         "restrictions": ["Cannot submit disputes", "Cannot admit liability", "Cannot compensate"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
         "kpis": ["Dispute Cases", "Evidence Packages", "Overdue Disputes"],
     },
 ]

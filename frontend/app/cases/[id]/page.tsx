@@ -7,7 +7,7 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, completeTask, getCase, getCaseAudit, getCaseKnowledge, listAgents, listApprovals, listTasks, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, getCaseKnowledge, getCaseWorkflow, listAgents, listApprovals, listTasks, startWorkflow, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   approvalStatusTone,
@@ -16,9 +16,11 @@ import {
   knowledgeStatusTone,
   priorityTone,
   riskTone,
+  slaLevelTone,
   taskStatusTone,
+  workflowStateTone,
 } from "@/lib/format";
-import type { Approval, AuditLog, Case, CaseCreateInput, CaseKnowledgeResponse, Employee, Task } from "@/types";
+import type { Approval, AuditLog, Case, CaseCreateInput, CaseKnowledgeResponse, Employee, Task, WorkflowDetail } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -59,6 +61,10 @@ export default function CaseDetailPage() {
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [knowledge, setKnowledge] = useState<CaseKnowledgeResponse | null>(null);
+  const [workflow, setWorkflow] = useState<WorkflowDetail | null>(null);
+  const [workflowStarted, setWorkflowStarted] = useState(false);
+  const [wfLoading, setWfLoading] = useState(false);
+  const [wfError, setWfError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [agents, setAgents] = useState<Employee[]>([]);
@@ -118,6 +124,37 @@ export default function CaseDetailPage() {
   const timeline = [...audit].reverse();
   const allowed = CASE_TRANSITIONS[caseData.status];
   const canClose = allowed.includes("CLOSED");
+
+  useEffect(() => {
+    if (!caseId) return;
+    let cancelled = false;
+    getCaseWorkflow(caseId)
+      .then((d) => {
+        if (!cancelled) {
+          setWorkflow(d);
+          setWorkflowStarted(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setWorkflowStarted(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId, reloadKey]);
+
+  async function handleStartWorkflow() {
+    setWfLoading(true);
+    setWfError(null);
+    try {
+      await startWorkflow(caseId);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setWfError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setWfLoading(false);
+    }
+  }
 
   async function handleStatusChange() {
     if (!nextStatus) return;
@@ -447,6 +484,40 @@ export default function CaseDetailPage() {
               ))}
             </tbody>
           </table>
+        )}
+      </Section>
+
+      <Section title={t("workflow.title")}>
+        {workflowStarted && workflow ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge tone={workflowStateTone(workflow.workflow.current_state)}>
+              {t(`workflowState.${workflow.workflow.current_state}`)}
+            </Badge>
+            <span className="text-sm text-slate-600">
+              {t("workflow.agent")}: {workflow.workflow.assigned_agent ?? "—"}
+            </span>
+            <Badge tone={slaLevelTone(workflow.workflow.sla_level)}>
+              {t(`slaLevel.${workflow.workflow.sla_level}`)}
+            </Badge>
+            <Link
+              href={`/workflows/${workflow.workflow.id}`}
+              className="text-sm text-secondary hover:underline"
+            >
+              {t("workflow.title")} #{workflow.workflow.id} →
+            </Link>
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm text-slate-500">{t("workflow.noWorkflow")}</p>
+            <button
+              onClick={handleStartWorkflow}
+              disabled={wfLoading}
+              className="mt-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium text-white transition hover:bg-secondary/90 disabled:opacity-50"
+            >
+              {wfLoading ? t("common.saving") : t("workflow.startWorkflow")}
+            </button>
+            {wfError && <div className="mt-2 text-sm text-red-600">{wfError}</div>}
+          </div>
         )}
       </Section>
 

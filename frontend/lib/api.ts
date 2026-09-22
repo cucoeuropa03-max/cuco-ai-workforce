@@ -21,12 +21,18 @@ import type {
   KnowledgeReference,
   KnowledgeSearchResult,
   KpiDefinition,
+  LessonCandidate,
+  LessonCandidateListResponse,
   Permission,
+  Recommendation,
   Task,
   TaskCreateInput,
   TaskListResponse,
   WeKnoraHealth,
   WeKnoraKnowledgeBase,
+  Workflow,
+  WorkflowDetail,
+  WorkflowListResponse,
 } from "@/types";
 
 const API_BASE_URL =
@@ -236,4 +242,51 @@ export function getKnowledgePublicationByApproval(approvalId: number) {
 }
 export function retryKnowledgePublication(id: number, body: { actor_type?: string; published_by?: string | null }) {
   return api.post<KnowledgePublication>(`/api/v1/knowledge/publications/${id}/retry`, body);
+}
+
+// ---- Phase 5: AI Workflow Engine ----
+export function startWorkflow(caseId: number) {
+  return api.post<Workflow>("/api/v1/workflows", { case_id: caseId });
+}
+export function listWorkflows(params?: Record<string, QueryValue>) {
+  return api.get<WorkflowListResponse>(`/api/v1/workflows${buildQuery(params)}`);
+}
+export function getWorkflow(id: number) {
+  return api.get<WorkflowDetail>(`/api/v1/workflows/${id}`);
+}
+export function getCaseWorkflow(caseId: number) {
+  return api.get<WorkflowDetail>(`/api/v1/cases/${caseId}/workflow`);
+}
+export function collectWorkflowEvidence(id: number) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/collect-evidence`);
+}
+export function provideWorkflowEvidence(id: number, name: string) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/evidence`, { name });
+}
+export function completeWorkflowEvidence(id: number) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/complete-evidence`);
+}
+export function reviewWorkflowKnowledge(id: number, query: string) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/knowledge-review`, { query });
+}
+export function submitWorkflowRecommendation(id: number, body: Record<string, unknown>) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/recommendation`, body);
+}
+export function decideWorkflow(id: number, body: { decision: string; actor_type?: string; comment?: string | null }) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/decision`, body);
+}
+export function executeWorkflow(id: number) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/execute`);
+}
+export function closeWorkflow(id: number) {
+  return api.post<Workflow>(`/api/v1/workflows/${id}/close`);
+}
+export function listLessonCandidates(params?: Record<string, QueryValue>) {
+  return api.get<LessonCandidateListResponse>(`/api/v1/lesson-candidates${buildQuery(params)}`);
+}
+export function acceptLessonCandidate(id: number) {
+  return api.post<LessonCandidate>(`/api/v1/lesson-candidates/${id}/accept`);
+}
+export function rejectLessonCandidate(id: number) {
+  return api.post<LessonCandidate>(`/api/v1/lesson-candidates/${id}/reject`);
 }

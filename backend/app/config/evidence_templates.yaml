@@ -1,0 +1,16 @@
+# Phase 5 evidence checklists per case type (never hardcoded in code).
+
+templates:
+  RETURN:
+    - order
+    - photos
+    - reason
+  REFUND:
+    - order
+    - amount
+    - history
+  DISPUTE:
+    - order
+    - tracking
+    - chat history
+    - evidence files

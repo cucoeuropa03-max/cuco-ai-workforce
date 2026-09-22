@@ -13,8 +13,11 @@ from app.api.endpoints import (
     knowledge,
     knowledge_admin,
     learning,
+    lesson_candidates,
     settings,
+    sla,
     tasks,
+    workflows,
 )
 
 api_router = APIRouter()
@@ -39,4 +42,8 @@ api_v1.include_router(approvals.router)
 api_v1.include_router(knowledge.router)
 api_v1.include_router(knowledge_admin.router)
 api_v1.include_router(integrations_weknora.router)
+# Phase 5: AI Workflow Engine.
+api_v1.include_router(workflows.router)
+api_v1.include_router(lesson_candidates.router)
+api_v1.include_router(sla.router)
 api_router.include_router(api_v1)
