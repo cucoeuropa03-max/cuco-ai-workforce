@@ -206,6 +206,7 @@ export const zh = {
     department: "部门",
     manager: "上级",
     version: "版本",
+    changeStatus: "更改状态",
     responsibilities: "职责",
     restrictions: "限制",
     permissions: "权限",

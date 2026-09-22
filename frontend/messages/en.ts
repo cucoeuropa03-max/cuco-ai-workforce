@@ -208,6 +208,7 @@ export const en: Translations = {
     department: "Department",
     manager: "Manager",
     version: "Version",
+    changeStatus: "Change Status",
     responsibilities: "Responsibilities",
     restrictions: "Restrictions",
     permissions: "Permissions",

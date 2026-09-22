@@ -12,7 +12,9 @@ import {
   getAgentPermissions,
   getAgentTimeline,
   listCases,
+  updateAgentStatus,
 } from "@/lib/api";
+import { AGENT_STATUSES } from "@/lib/enums";
 import { agentStatusTone, caseStatusTone, formatDate, priorityTone } from "@/lib/format";
 import type {
   AgentCapabilities,
@@ -47,6 +49,10 @@ export default function EmployeeDetailPage() {
   const [assignedCases, setAssignedCases] = useState<Case[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [statusValue, setStatusValue] = useState("");
+  const [statusLoading, setStatusLoading] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!agentId) return;
@@ -68,6 +74,7 @@ export default function EmployeeDetailPage() {
           setTimeline(tl);
           setKpis(kp);
           setAssignedCases(cs.items.filter((x) => x.assigned_agent === a.name));
+          setStatusValue(a.status);
           setError(null);
         }
       })
@@ -80,7 +87,20 @@ export default function EmployeeDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [agentId]);
+  }, [agentId, reloadKey]);
+
+  async function handleStatusChange() {
+    setStatusLoading(true);
+    setStatusError(null);
+    try {
+      await updateAgentStatus(agentId, statusValue);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setStatusError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setStatusLoading(false);
+    }
+  }
 
   if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
   if (error)
@@ -122,6 +142,30 @@ export default function EmployeeDetailPage() {
         {agent.description && (
           <p className="mt-4 text-sm text-slate-600">{agent.description}</p>
         )}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+          <span className="text-sm font-medium text-slate-600">
+            {t("employeeDetail.changeStatus")}:
+          </span>
+          <select
+            value={statusValue}
+            onChange={(e) => setStatusValue(e.target.value)}
+            className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary"
+          >
+            {AGENT_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`agentStatus.${s}`)}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={handleStatusChange}
+            disabled={statusLoading || statusValue === agent.status}
+            className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-50"
+          >
+            {statusLoading ? t("common.saving") : t("caseDetail.apply")}
+          </button>
+        </div>
+        {statusError && <div className="mt-2 text-sm text-red-600">{statusError}</div>}
       </Section>
 
       <Section title={t("employeeDetail.responsibilities")}>

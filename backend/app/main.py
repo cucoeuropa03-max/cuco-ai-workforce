@@ -5,6 +5,7 @@ Run with:  uvicorn app.main:app --app-dir backend --reload
 import logging
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 import app.models  # noqa: F401  (registers models on Base.metadata)
@@ -19,11 +20,20 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.2.0",
-    description="CUCO AI Workforce — Phase 1 Case Management Engine.",
+    version="0.3.0",
+    description="CUCO AI Workforce — Phase 2 AI Organization Layer.",
 )
 
 app.add_middleware(RequestContextMiddleware)
+# Allow the Next.js dev server (localhost:3000) to call this API.
+# Tighten this to explicit origins before production deployment.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(api_router)
 
 
