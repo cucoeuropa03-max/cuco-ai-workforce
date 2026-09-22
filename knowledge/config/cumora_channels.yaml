@@ -1,0 +1,95 @@
+# Phase 7 logical Cumora channel mapping (never hardcoded in code).
+# external_channel_id uses REQUIRES_CONFIGURATION until a real Cumora workspace
+# is connected.
+
+channels:
+  - channel_code: ai-coo
+    display_name: "AI COO"
+    description: "High-risk, unknown cases, escalations, SLA/workflow exceptions, knowledge conflicts, operations brief."
+    allowed_agents: [AGT-COO]
+    allowed_human_roles: [human-ops]
+    allowed_event_types: [CASE_ESCALATED, SLA_BREACH, KNOWLEDGE_CONFLICT, WORKFLOW_BLOCKED]
+    read_only: false
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: digest
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: return-agent
+    display_name: "Return Agent"
+    description: "Return cases, evidence collection, tracking, warehouse follow-up, return lessons."
+    allowed_agents: [AGT-COO, AGT-RET]
+    allowed_human_roles: [human-ops]
+    allowed_event_types: [CASE_ASSIGNED, EVIDENCE_RECEIVED, LESSON_CREATED]
+    read_only: false
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: mention
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: refund-agent
+    display_name: "Refund Agent"
+    description: "Refund cases, status, approval, risk, refund lessons."
+    allowed_agents: [AGT-COO, AGT-RFD]
+    allowed_human_roles: [human-ops]
+    allowed_event_types: [CASE_ASSIGNED, APPROVAL_PENDING, LESSON_CREATED]
+    read_only: false
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: mention
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: dispute-agent
+    display_name: "Dispute Agent"
+    description: "Platform disputes, DNR, chargeback, fraud risk, evidence package, deadline alerts."
+    allowed_agents: [AGT-COO, AGT-DSP]
+    allowed_human_roles: [human-ops]
+    allowed_event_types: [CASE_ASSIGNED, SLA_WARNING, EVIDENCE_RECEIVED]
+    read_only: false
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: mention
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: knowledge-review
+    display_name: "Knowledge Review"
+    description: "Lesson candidates, knowledge gaps, duplicates, proposals, approvals, publication results."
+    allowed_agents: [AGT-COO]
+    allowed_human_roles: [human-knowledge-reviewer]
+    allowed_event_types: [LESSON_CREATED, KNOWLEDGE_PROPOSAL_CREATED, KNOWLEDGE_PUBLICATION_FAILED]
+    read_only: false
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: digest
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: workflow-monitor
+    display_name: "Workflow Monitor"
+    description: "Running/blocked/failed workflows, SLA breach, retry, exceptions."
+    allowed_agents: [AGT-COO]
+    allowed_human_roles: [human-ops]
+    allowed_event_types: [WORKFLOW_BLOCKED, SLA_WARNING, SLA_BREACH]
+    read_only: true
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: digest
+    external_channel_id: REQUIRES_CONFIGURATION
+
+  - channel_code: approval-monitor
+    display_name: "Approval Monitor"
+    description: "Pending, need-information, rejected, expired, critical and publication approvals."
+    allowed_agents: [AGT-COO]
+    allowed_human_roles: [human-reviewer]
+    allowed_event_types: [APPROVAL_PENDING, APPROVAL_NEED_INFORMATION]
+    read_only: true
+    write_enabled: false
+    auto_create: true
+    archive_policy: keep
+    notification_policy: immediate
+    external_channel_id: REQUIRES_CONFIGURATION

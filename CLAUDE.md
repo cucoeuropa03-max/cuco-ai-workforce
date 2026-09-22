@@ -63,6 +63,19 @@ tasks, knowledge, learning) and integrate with external systems.
 - **After changing the Lesson model**, create an Alembic migration.
 - **After changing learning rules**, run the full regression suite.
 
+## Agent Office (Phase 7) rules
+
+- **Cumora is not a business fact source** — CUCO's DB stays the source of truth
+  for Case/Workflow/Approval/Task/Lesson/Audit; WeKnora for formal knowledge.
+- **Never modify the database directly from Cumora** — commands must flow through
+  the formal service layer (`RULE-OFFICE-001`).
+- **Boards are read-only** — drag-to-change state is forbidden.
+- **Dashboard metrics must come from real database records** — no random data.
+- **Never fabricate a trend** — `trend=null` when there is no history.
+- **Cumora failure must not block core business** — use the transactional outbox.
+- **Never bypass Approval / Workflow / WeKnora / Learning governance** from Cumora.
+- **After changing the Cumora adapter**, run integration + regression tests.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -76,8 +89,7 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 6 — Controlled Learning System.** Phases 0–5 (foundation, Case Engine,
-AI Organization, Approval Center, WeKnora Integration, Workflow Engine) are
-complete. The learning system closes the loop from case to lesson to proposal to
-human-approved publication. Do not add AI reasoning or production integrations
-without explicit instruction.
+**Phase 7 — Cumora Agent Office & Executive Dashboard.** Phases 0–6 are
+complete. Cumora is the collaboration layer (Mock by default); CUCO's DB and
+WeKnora remain the sources of truth. Do not add AI reasoning or production
+integrations without explicit instruction.

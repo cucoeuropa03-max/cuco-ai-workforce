@@ -1,0 +1,9 @@
+# Phase 7 integration outbox retry rules (no customer data / keys).
+
+outbox:
+  max_attempts: 5
+  base_backoff_seconds: 5
+  backoff_multiplier: 2
+  max_backoff_seconds: 300
+  dead_letter_after_max_attempts: true
+  idempotency_key: event_id

@@ -9,19 +9,26 @@ from app.models.audit_log import AuditLog
 from app.models.case import Case
 from app.models.employee import Employee
 from app.models.enums import (
+    AgentActivityType,
     AgentEventType,
     AgentMode,
     AgentStatus,
     ApprovalEvent,
     ApprovalStatus,
     ApprovalType,
+    AuthorType,
     CasePriority,
+    CaseRoomStatus,
+    CaseRoomType,
     CaseStatus,
     CaseType,
+    CumoraMode,
     DetectedProblemType,
+    DiscussionThreadType,
     EffectivenessStatus,
     EvidenceStatus,
     HumanAction,
+    IntegrationType,
     KnowledgeGapType,
     KnowledgeOperationType,
     KnowledgeProposalStatus,
@@ -29,18 +36,29 @@ from app.models.enums import (
     KnowledgeQueryStatus,
     KnowledgeStatus,
     LessonStatus,
+    MessageType,
+    NotificationSeverity,
+    NotificationType,
+    OutboxStatus,
     ProposedChangeType,
     RecommendationStatus,
     RiskLevel,
     RootCauseCategory,
     SLALevel,
+    SyncStatus,
     TaskStatus,
     WeKnoraMode,
     WorkflowEventType,
     WorkflowState,
 )
-from app.models.evidence import Evidence
+from app.models.agent_activity import AgentActivity
 from app.models.agent_learning_profile import AgentLearningProfile
+from app.models.case_discussion import CaseDiscussion, DiscussionMessage
+from app.models.case_room import CaseRoom
+from app.models.cumora_channel_mapping import CumoraChannelMapping
+from app.models.cumora_webhook_event import CumoraWebhookEvent
+from app.models.evidence import Evidence
+from app.models.integration_outbox_event import IntegrationOutboxEvent
 from app.models.knowledge_access_scope import KnowledgeAccessScope
 from app.models.knowledge_change_proposal import KnowledgeChangeProposal
 from app.models.knowledge_effectiveness import KnowledgeEffectiveness
@@ -49,6 +67,7 @@ from app.models.knowledge_query import KnowledgeQuery
 from app.models.knowledge_reference import KnowledgeReference
 from app.models.kpi_definition import KpiDefinition
 from app.models.lesson_candidate import LessonCandidate
+from app.models.office_notification import OfficeNotification
 from app.models.permission import Permission
 from app.models.positive_example import PositiveExample
 from app.models.recommendation import Recommendation
@@ -78,6 +97,14 @@ __all__ = [
     "Evidence",
     "AgentLearningProfile",
     "PositiveExample",
+    "CaseRoom",
+    "CaseDiscussion",
+    "DiscussionMessage",
+    "AgentActivity",
+    "OfficeNotification",
+    "IntegrationOutboxEvent",
+    "CumoraChannelMapping",
+    "CumoraWebhookEvent",
     "CaseStatus",
     "CasePriority",
     "RiskLevel",
@@ -107,4 +134,16 @@ __all__ = [
     "ProposedChangeType",
     "KnowledgeProposalStatus",
     "EffectivenessStatus",
+    "CumoraMode",
+    "CaseRoomType",
+    "CaseRoomStatus",
+    "SyncStatus",
+    "DiscussionThreadType",
+    "AuthorType",
+    "MessageType",
+    "AgentActivityType",
+    "NotificationType",
+    "NotificationSeverity",
+    "OutboxStatus",
+    "IntegrationType",
 ]

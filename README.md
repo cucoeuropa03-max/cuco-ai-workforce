@@ -4,12 +4,13 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 6 — Controlled Learning System.** The system has a
-> Case → Task → Audit Log workflow, an AI-employee organization, an
-> approval/governance layer, a knowledge layer (WeKnora, Mock by default), a
-> rule-based workflow engine, and a controlled-learning loop (lesson → proposal →
-> approval → publication → evaluation). No AI reasoning engines or production
-> third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for governance rules.
+> **Current status: Phase 7 — Cumora Agent Office & Executive Dashboard.** The
+> system has a Case → Task → Audit Log workflow, an AI-employee organization,
+> an approval/governance layer, a knowledge layer (WeKnora, Mock by default), a
+> rule-based workflow engine, a controlled-learning loop, and a Cumora-backed
+> Agent Office with role-based dashboards (Mock by default). No AI reasoning or
+> production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
+> governance rules.
 
 ---
 
@@ -191,6 +192,29 @@ API: `GET /api/v1/learning/summary|metrics|agents/{id}/profile`,
 `POST /api/v1/lessons/generate/{case_id}`, `GET/POST /api/v1/lessons[/{id}]`,
 `GET/PUT/POST /api/v1/knowledge-change-proposals[/{id}]`,
 `GET /api/v1/knowledge-effectiveness[/{id}]`.
+
+## Cumora Agent Office & Executive Dashboard (Phase 7)
+
+Cumora is the collaboration layer; CUCO's DB stays the source of truth and
+WeKnora stays the source of knowledge. The Agent Office adds channels, case
+rooms, discussions, an activity feed, notifications and a transactional outbox
+for safe Cumora sync. Role-based dashboards aggregate real DB metrics.
+
+- **CumoraClient abstraction** (Mock / API / Disabled), `CUMORA_MODE=MOCK`.
+- **Transactional outbox** — retry/backoff/dead-letter, idempotent, never blocks
+  core business.
+- **RULE-OFFICE-001** — Cumora messages never mutate business state directly.
+- **Role-based dashboards** — executive / return / refund / dispute / reviewer /
+  integration-health, metrics from DB with `as_of` + `data_source`.
+
+See [docs/cumora_integration.md](docs/cumora_integration.md),
+[docs/agent_office.md](docs/agent_office.md),
+[docs/integration_outbox.md](docs/integration_outbox.md).
+
+API: `GET /api/v1/integrations/cumora/health|channels`,
+`POST /api/v1/integrations/cumora/channels/sync|webhook`,
+`GET/POST /api/v1/agent-office/...`, `GET /api/v1/dashboard/*`,
+`GET/POST /api/v1/integration-outbox[...]`.
 
 ## Folders
 

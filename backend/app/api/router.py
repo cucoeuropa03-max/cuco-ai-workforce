@@ -2,11 +2,14 @@
 from fastapi import APIRouter
 
 from app.api.endpoints import (
+    agent_office,
     agents,
     approvals,
     audit,
     cases,
+    cumora,
     dashboard,
+    dashboard_v1,
     employees,
     health,
     integrations_weknora,
@@ -16,6 +19,7 @@ from app.api.endpoints import (
     learning,
     learning_metrics,
     lessons,
+    outbox,
     settings,
     sla,
     tasks,
@@ -51,4 +55,9 @@ api_v1.include_router(learning.router)
 api_v1.include_router(lessons.router)
 api_v1.include_router(knowledge_proposals.router)
 api_v1.include_router(learning_metrics.router)
+# Phase 7: Cumora Agent Office & Executive Dashboard.
+api_v1.include_router(cumora.router)
+api_v1.include_router(agent_office.router)
+api_v1.include_router(dashboard_v1.router)
+api_v1.include_router(outbox.router)
 api_router.include_router(api_v1)

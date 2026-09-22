@@ -15,6 +15,7 @@ export const zh = {
   },
   nav: {
     dashboard: "仪表盘",
+    agentOffice: "Agent Office",
     employees: "AI 员工",
     cases: "案件",
     workflows: "工作流",

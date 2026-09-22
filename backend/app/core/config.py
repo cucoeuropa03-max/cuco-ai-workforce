@@ -55,6 +55,20 @@ class Settings(BaseSettings):
     WEKNORA_ENABLE_WRITE: bool = False
     WEKNORA_ENABLE_MCP: bool = False
 
+    # Cumora (Phase 7 — the collaboration / Agent Office layer).
+    # Mode is MOCK by default; never a production connection unless configured.
+    CUMORA_MODE: str = "MOCK"
+    CUMORA_BASE_URL: str = ""
+    CUMORA_API_KEY: str = ""
+    CUMORA_WORKSPACE_ID: str = ""
+    CUMORA_TIMEOUT_SECONDS: int = 15
+    CUMORA_MAX_RETRIES: int = 2
+    CUMORA_VERIFY_SSL: bool = True
+    CUMORA_ENABLE_WRITE: bool = False
+    CUMORA_ENABLE_AGENT_ENGINE: bool = False
+    CUMORA_WEBHOOK_SECRET: str = ""
+    CUMORA_WEBHOOK_ENABLED: bool = False
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",

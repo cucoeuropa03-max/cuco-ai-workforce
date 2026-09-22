@@ -17,6 +17,7 @@ export const en: Translations = {
   },
   nav: {
     dashboard: "Dashboard",
+    agentOffice: "Agent Office",
     employees: "AI Employees",
     cases: "Cases",
     workflows: "Workflows",

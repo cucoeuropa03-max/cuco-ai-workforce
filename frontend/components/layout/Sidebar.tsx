@@ -6,6 +6,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 
 const NAV_ITEMS = [
   { href: "/dashboard", key: "dashboard", icon: "▦" },
+  { href: "/agent-office", key: "agentOffice", icon: "◈" },
   { href: "/employees", key: "employees", icon: "◉" },
   { href: "/cases", key: "cases", icon: "▤" },
   { href: "/workflows", key: "workflows", icon: "⇄" },

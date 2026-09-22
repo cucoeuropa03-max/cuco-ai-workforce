@@ -26,8 +26,8 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.5.0",
-    description="CUCO AI Workforce — Phase 5 AI Workflow Engine.",
+    version="0.7.0",
+    description="CUCO AI Workforce — Phase 7 Cumora Agent Office & Executive Dashboard.",
 )
 
 app.add_middleware(RequestContextMiddleware)

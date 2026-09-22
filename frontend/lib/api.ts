@@ -326,3 +326,26 @@ export function getKnowledgeChangeProposal(id: number) {
 export function listKnowledgeEffectiveness() {
   return api.get<{ items: KnowledgeEffectiveness[]; total: number }>("/api/v1/knowledge-effectiveness");
 }
+
+// ---- Phase 7: Cumora Agent Office & Dashboard ----
+export function getCumoraHealth() {
+  return api.get<{ mode: string; available: boolean; healthy: boolean }>("/api/v1/integrations/cumora/health");
+}
+export function getCumoraChannels() {
+  return api.get<Record<string, unknown>[]>("/api/v1/integrations/cumora/channels");
+}
+export function listAgentOfficeRooms() {
+  return api.get<{ items: unknown[]; total: number }>("/api/v1/agent-office/rooms");
+}
+export function listAgentOfficeActivities() {
+  return api.get<{ items: unknown[]; total: number }>("/api/v1/agent-office/activities");
+}
+export function getDashboardExecutive() {
+  return api.get<{ metrics: { metric_code: string; display_name: string; value: number | string; unit: string; data_source: string; as_of: string }[]; as_of: string; is_demo: boolean }>("/api/v1/dashboard/executive");
+}
+export function getIntegrationHealth() {
+  return api.get<{ business_system: { status: string }; knowledge: { mode: string; available: boolean }; collaboration: { mode: string; available: boolean } }>("/api/v1/dashboard/integration-health");
+}
+export function listOutboxEvents(params?: Record<string, QueryValue>) {
+  return api.get<{ items: unknown[]; total: number }>(`/api/v1/integration-outbox${buildQuery(params)}`);
+}
