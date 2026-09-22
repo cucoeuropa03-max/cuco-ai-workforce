@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { CASE_PRIORITIES, CASE_TYPES, PLATFORMS, RISK_LEVELS } from "@/lib/enums";
-import type { CaseCreateInput } from "@/types";
+import type { CaseCreateInput, Employee } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -35,11 +35,13 @@ export default function CaseForm({
   onCancel,
   initial,
   submitLabel,
+  agents = [],
 }: {
   onSubmit: (values: CaseCreateInput) => Promise<void>;
   onCancel: () => void;
   initial?: Partial<FormState> | null;
   submitLabel?: string;
+  agents?: Employee[];
 }) {
   const { t } = useI18n();
   const [values, setValues] = useState<FormState>(() => ({
@@ -185,11 +187,18 @@ export default function CaseForm({
           <label className="mb-1 block text-sm font-medium text-slate-600">
             {t("caseForm.assignedAgent")}
           </label>
-          <input
+          <select
             value={values.assigned_agent}
             onChange={(e) => set("assigned_agent", e.target.value)}
             className={inputCls}
-          />
+          >
+            <option value="">—</option>
+            {agents.map((a) => (
+              <option key={a.id} value={a.employee_code}>
+                {a.employee_code} — {a.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

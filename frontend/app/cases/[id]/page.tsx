@@ -7,7 +7,7 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listApprovals, listTasks, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listAgents, listApprovals, listTasks, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   approvalStatusTone,
@@ -17,7 +17,7 @@ import {
   riskTone,
   taskStatusTone,
 } from "@/lib/format";
-import type { Approval, AuditLog, Case, CaseCreateInput, Task } from "@/types";
+import type { Approval, AuditLog, Case, CaseCreateInput, Employee, Task } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -59,6 +59,7 @@ export default function CaseDetailPage() {
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [agents, setAgents] = useState<Employee[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
 
   const [assignOpen, setAssignOpen] = useState(false);
@@ -159,6 +160,18 @@ export default function CaseDetailPage() {
       setActionLoading(false);
     }
   }
+
+  useEffect(() => {
+    let cancelled = false;
+    listAgents({ limit: 200 })
+      .then((res) => {
+        if (!cancelled) setAgents(res.items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleEdit(values: CaseCreateInput) {
     setActionLoading(true);
@@ -438,6 +451,7 @@ export default function CaseDetailPage() {
           onSubmit={handleEdit}
           onCancel={() => setEditOpen(false)}
           submitLabel={t("common.save")}
+          agents={agents}
           initial={{
             title: caseData.title,
             description: caseData.description ?? "",
@@ -457,11 +471,18 @@ export default function CaseDetailPage() {
             <label className="mb-1 block text-sm font-medium text-slate-600">
               {t("caseDetail.assignedAgent")}
             </label>
-            <input
+            <select
               value={assignAgent}
               onChange={(e) => setAssignAgent(e.target.value)}
               className={inputCls}
-            />
+            >
+              <option value="">—</option>
+              {agents.map((a) => (
+                <option key={a.id} value={a.employee_code}>
+                  {a.employee_code} — {a.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-600">

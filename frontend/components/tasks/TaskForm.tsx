@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { CASE_PRIORITIES } from "@/lib/enums";
-import type { Case, TaskCreateInput } from "@/types";
+import type { Case, Employee, TaskCreateInput } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
 
 interface TaskFormProps {
   cases: Case[];
+  agents?: Employee[];
   onSubmit: (values: TaskCreateInput) => Promise<void>;
   onCancel: () => void;
 }
 
-export default function TaskForm({ cases, onSubmit, onCancel }: TaskFormProps) {
+export default function TaskForm({ cases, agents = [], onSubmit, onCancel }: TaskFormProps) {
   const { t } = useI18n();
   const [values, setValues] = useState({
     case_id: cases[0]?.id?.toString() ?? "",
@@ -123,11 +124,18 @@ export default function TaskForm({ cases, onSubmit, onCancel }: TaskFormProps) {
           <label className="mb-1 block text-sm font-medium text-slate-600">
             {t("taskForm.assignee")}
           </label>
-          <input
+          <select
             value={values.assigned_to}
             onChange={(e) => set("assigned_to", e.target.value)}
             className={inputCls}
-          />
+          >
+            <option value="">—</option>
+            {agents.map((a) => (
+              <option key={a.id} value={a.employee_code}>
+                {a.employee_code} — {a.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

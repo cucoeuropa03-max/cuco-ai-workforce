@@ -227,7 +227,7 @@ def _seed_cases(db: Session, now: datetime) -> list[Case]:
             priority=_priority(idx),
             owner=f"owner{idx % 5 + 1}",
             assigned_agent=(
-                f"agent-{idx % 4 + 1}"
+                _AGENT_BY_CASE_TYPE.get(case_type)
                 if status not in (CaseStatus.NEW, CaseStatus.CLASSIFIED)
                 else None
             ),
@@ -258,7 +258,7 @@ def _seed_tasks(db: Session, cases: list[Case], now: datetime) -> None:
                 status=status,
                 priority=_priority(idx),
                 owner=f"owner{idx % 5 + 1}",
-                assigned_to=f"agent-{idx % 4 + 1}",
+                assigned_to=_AGENT_BY_CASE_TYPE.get(case.case_type, "AGT-COO"),
                 completed_at=now if status == TaskStatus.DONE else None,
                 created_at=now - timedelta(days=idx % 20),
             )
@@ -290,7 +290,11 @@ def _seed_audit(db: Session, cases: list[Case], now: datetime) -> None:
                 action=action,
                 before_data=before,
                 after_data=after,
-                performed_by="seed" if action == "CREATE" else f"agent-{c_idx % 4 + 1}",
+                performed_by={
+                    "CREATE": "seed",
+                    "ASSIGN": "AGT-COO",
+                    "CLOSE": "human-reviewer",
+                }.get(action, _AGENT_BY_CASE_TYPE.get(case.case_type, "AGT-COO")),
                 request_id=f"seed-{c_idx}-{k}",
                 timestamp=now - timedelta(minutes=(20 - c_idx) * 30 + k * 5),
             ))
@@ -302,6 +306,22 @@ _APPROVAL_STATUSES = [
     ApprovalStatus.REJECTED,
     ApprovalStatus.NEED_INFORMATION,
 ]
+
+
+_AGENT_BY_CASE_TYPE = {
+    CaseType.RETURN: "AGT-RET",
+    CaseType.REFUND: "AGT-RFD",
+    CaseType.DISPUTE: "AGT-DSP",
+    CaseType.KNOWLEDGE: "AGT-COO",
+    CaseType.OTHER: "AGT-COO",
+}
+
+_AGENT_BY_APPROVAL_TYPE = {
+    ApprovalType.RETURN_APPROVAL: "AGT-RET",
+    ApprovalType.REFUND_APPROVAL: "AGT-RFD",
+    ApprovalType.DISPUTE_APPROVAL: "AGT-DSP",
+    ApprovalType.KNOWLEDGE_APPROVAL: "AGT-COO",
+}
 
 
 def _approval_status(i: int) -> ApprovalStatus:
@@ -387,7 +407,7 @@ def _seed_approvals(db: Session, now: datetime) -> None:
             description="Seeded demo approval.",
             case_id=cases[idx % len(cases)].id if cases else None,
             created_by="human-1",
-            created_by_agent=f"agent-{idx % 4 + 1}",
+            created_by_agent=_AGENT_BY_APPROVAL_TYPE.get(spec["approval_type"], "AGT-COO"),
             assigned_reviewer="human-reviewer",
             status=status,
             risk_level=RiskLevel.L5 if spec["approval_type"] == ApprovalType.DISPUTE_APPROVAL else _risk(idx),

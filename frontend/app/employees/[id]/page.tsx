@@ -73,7 +73,7 @@ export default function EmployeeDetailPage() {
           setCapabilities(c);
           setTimeline(tl);
           setKpis(kp);
-          setAssignedCases(cs.items.filter((x) => x.assigned_agent === a.name));
+          setAssignedCases(cs.items.filter((x) => x.assigned_agent === a.employee_code));
           setStatusValue(a.status);
           setError(null);
         }

@@ -7,7 +7,7 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { createCase, listCases } from "@/lib/api";
+import { createCase, listAgents, listCases } from "@/lib/api";
 import {
   CASE_PRIORITIES,
   CASE_STATUSES,
@@ -16,7 +16,7 @@ import {
   RISK_LEVELS,
 } from "@/lib/enums";
 import { caseStatusTone, formatDateShort, priorityTone, riskTone } from "@/lib/format";
-import type { Case, CaseCreateInput } from "@/types";
+import type { Case, CaseCreateInput, Employee } from "@/types";
 
 const inputCls =
   "rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -35,6 +35,7 @@ export default function CasesPage() {
   const [platform, setPlatform] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
 
+  const [agents, setAgents] = useState<Employee[]>([]);
   const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
@@ -65,6 +66,18 @@ export default function CasesPage() {
       cancelled = true;
     };
   }, [search, caseType, status, risk, priority, platform, reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listAgents({ limit: 200 })
+      .then((res) => {
+        if (!cancelled) setAgents(res.items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleCreate(values: CaseCreateInput) {
     await createCase(values);
@@ -182,7 +195,11 @@ export default function CasesPage() {
       </div>
 
       <Modal open={showCreate} title={t("caseForm.createTitle")} onClose={() => setShowCreate(false)}>
-        <CaseForm onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
+        <CaseForm
+          onSubmit={handleCreate}
+          onCancel={() => setShowCreate(false)}
+          agents={agents}
+        />
       </Modal>
     </div>
   );

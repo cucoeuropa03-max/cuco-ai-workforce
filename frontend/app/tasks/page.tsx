@@ -7,15 +7,16 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import TaskForm from "@/components/tasks/TaskForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { completeTask, createTask, listCases, listTasks } from "@/lib/api";
+import { completeTask, createTask, listAgents, listCases, listTasks } from "@/lib/api";
 import { KANBAN_COLUMNS } from "@/lib/enums";
 import { formatDateShort, priorityTone, taskStatusTone } from "@/lib/format";
-import type { Case, Task, TaskCreateInput } from "@/types";
+import type { Case, Employee, Task, TaskCreateInput } from "@/types";
 
 export default function TasksPage() {
   const { t } = useI18n();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [cases, setCases] = useState<Case[]>([]);
+  const [agents, setAgents] = useState<Employee[]>([]);
   const [caseMap, setCaseMap] = useState<Record<number, string>>({});
   const [view, setView] = useState<"table" | "board">("table");
   const [loading, setLoading] = useState(true);
@@ -27,11 +28,12 @@ export default function TasksPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    Promise.all([listTasks({ limit: 200 }), listCases({ limit: 200 })])
-      .then(([taskRes, caseRes]) => {
+    Promise.all([listTasks({ limit: 200 }), listCases({ limit: 200 }), listAgents({ limit: 200 })])
+      .then(([taskRes, caseRes, agentRes]) => {
         if (!cancelled) {
           setTasks(taskRes.items);
           setCases(caseRes.items);
+          setAgents(agentRes.items);
           const map: Record<number, string> = {};
           for (const c of caseRes.items) map[c.id] = c.case_number;
           setCaseMap(map);
@@ -209,7 +211,7 @@ export default function TasksPage() {
       )}
 
       <Modal open={showCreate} title={t("taskForm.createTitle")} onClose={() => setShowCreate(false)}>
-        <TaskForm cases={cases} onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
+        <TaskForm cases={cases} agents={agents} onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
       </Modal>
     </div>
   );

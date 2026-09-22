@@ -100,7 +100,7 @@ class AgentService:
             raise NotFoundError("Agent", code)
 
         before = model_to_dict(case)
-        case.assigned_agent = agent.name
+        case.assigned_agent = agent.employee_code
         if case.status in (CaseStatus.NEW, CaseStatus.CLASSIFIED):
             case.status = CaseStatus.ASSIGNED
         db.add(case)

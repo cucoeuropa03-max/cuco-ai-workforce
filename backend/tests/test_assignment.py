@@ -48,7 +48,7 @@ def test_assign_case(db_engine, seeded_org):
     with Session(db_engine) as db:
         case = db.get(Case, case_id)
         AgentService().assign_case(db, case)
-        assert case.assigned_agent == "Return Agent"
+        assert case.assigned_agent == "AGT-RET"
         assert case.status == CaseStatus.ASSIGNED
 
         entries = db.scalars(
