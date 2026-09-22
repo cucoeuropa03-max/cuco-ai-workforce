@@ -4,27 +4,34 @@ import { useEffect, useState } from "react";
 import PageHeader from "@/components/common/PageHeader";
 import StatCard from "@/components/common/StatCard";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { listAudit, listCases, listTasks } from "@/lib/api";
+import { listAgents, listAudit, listCases, listTasks } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import type { AuditLog, Case, Task } from "@/types";
+import type { AuditLog, Case, Employee, Task } from "@/types";
 
 export default function DashboardPage() {
   const { t } = useI18n();
   const [cases, setCases] = useState<Case[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activities, setActivities] = useState<AuditLog[]>([]);
+  const [agents, setAgents] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    Promise.all([listCases({ limit: 500 }), listTasks({ limit: 500 }), listAudit({ limit: 10 })])
-      .then(([caseRes, taskRes, auditRes]) => {
+    Promise.all([
+      listCases({ limit: 500 }),
+      listTasks({ limit: 500 }),
+      listAudit({ limit: 10 }),
+      listAgents({ limit: 200 }),
+    ])
+      .then(([caseRes, taskRes, auditRes, agentRes]) => {
         if (!cancelled) {
           setCases(caseRes.items);
           setTasks(taskRes.items);
           setActivities(auditRes.items);
+          setAgents(agentRes.items);
           setError(null);
         }
       })
@@ -44,6 +51,10 @@ export default function DashboardPage() {
   const criticalCases = cases.filter((c) => c.priority === "CRITICAL").length;
   const totalTasks = tasks.length;
   const blockedTasks = tasks.filter((task) => task.status === "BLOCKED").length;
+  const totalAgents = agents.length;
+  const activeAgents = agents.filter((a) => a.status === "ACTIVE").length;
+  const pausedAgents = agents.filter((a) => a.status === "PAUSED").length;
+  const trainingAgents = agents.filter((a) => a.status === "TRAINING").length;
 
   return (
     <div>
@@ -66,6 +77,16 @@ export default function DashboardPage() {
             <StatCard label={t("dashboard.criticalCases")} value={criticalCases} tone="danger" />
             <StatCard label={t("dashboard.totalTasks")} value={totalTasks} tone="primary" />
             <StatCard label={t("dashboard.blockedTasks")} value={blockedTasks} tone="warning" />
+          </div>
+
+          <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">
+            {t("dashboard.aiEmployees")}
+          </h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <StatCard label={t("dashboard.totalAgents")} value={totalAgents} tone="primary" />
+            <StatCard label={t("dashboard.activeAgents")} value={activeAgents} tone="success" />
+            <StatCard label={t("dashboard.pausedAgents")} value={pausedAgents} tone="warning" />
+            <StatCard label={t("dashboard.trainingAgents")} value={trainingAgents} tone="secondary" />
           </div>
 
           <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">

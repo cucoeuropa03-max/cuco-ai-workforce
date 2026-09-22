@@ -1,10 +1,17 @@
 import type {
+  AgentCapabilities,
+  AgentTimeline,
   AuditListResponse,
   AuditLog,
   Case,
   CaseCreateInput,
   CaseListResponse,
+  Employee,
+  EmployeeListResponse,
+  KpiDefinition,
+  Permission,
   Task,
+  TaskCreateInput,
   TaskListResponse,
 } from "@/types";
 
@@ -89,8 +96,40 @@ export function listTasks(params?: Record<string, QueryValue>) {
 export function getTask(id: number) {
   return api.get<Task>(`/api/v1/tasks/${id}`);
 }
+export function createTask(body: TaskCreateInput) {
+  return api.post<Task>("/api/v1/tasks", body);
+}
+export function updateTask(id: number, body: Record<string, unknown>) {
+  return api.put<Task>(`/api/v1/tasks/${id}`, body);
+}
+export function completeTask(id: number) {
+  return api.post<Task>(`/api/v1/tasks/${id}/complete`);
+}
 
 // ---- Audit ----
 export function listAudit(params?: Record<string, QueryValue>) {
   return api.get<AuditListResponse>(`/api/v1/audit${buildQuery(params)}`);
+}
+
+// ---- Agents ----
+export function listAgents(params?: Record<string, QueryValue>) {
+  return api.get<EmployeeListResponse>(`/api/v1/agents${buildQuery(params)}`);
+}
+export function getAgent(id: number) {
+  return api.get<Employee>(`/api/v1/agents/${id}`);
+}
+export function getAgentPermissions(id: number) {
+  return api.get<Permission[]>(`/api/v1/agents/${id}/permissions`);
+}
+export function getAgentCapabilities(id: number) {
+  return api.get<AgentCapabilities>(`/api/v1/agents/${id}/capabilities`);
+}
+export function updateAgentStatus(id: number, status: string) {
+  return api.put<Employee>(`/api/v1/agents/${id}/status`, { status });
+}
+export function getAgentTimeline(id: number) {
+  return api.get<AgentTimeline[]>(`/api/v1/agents/${id}/timeline`);
+}
+export function getAgentKpis(id: number) {
+  return api.get<KpiDefinition[]>(`/api/v1/agents/${id}/kpis`);
 }

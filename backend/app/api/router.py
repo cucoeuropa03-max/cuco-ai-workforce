@@ -2,6 +2,7 @@
 from fastapi import APIRouter
 
 from app.api.endpoints import (
+    agents,
     approvals,
     audit,
     cases,
@@ -30,4 +31,6 @@ api_v1 = APIRouter(prefix="/api/v1")
 api_v1.include_router(cases.router)
 api_v1.include_router(tasks.router)
 api_v1.include_router(audit.router)
+# Phase 2: AI Organization Layer.
+api_v1.include_router(agents.router)
 api_router.include_router(api_v1)

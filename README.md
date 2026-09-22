@@ -4,9 +4,10 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 1 — Case Management Engine.** The system now has a
-> working Case → Task → Audit Log workflow exposed under `/api/v1/*`. No AI
-> agents or third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
+> **Current status: Phase 2 — AI Organization Layer.** The system now has a
+> Case → Task → Audit Log workflow and an AI-employee organization (agents,
+> permissions, assignment rules) exposed under `/api/v1/*`. No AI reasoning
+> engines or third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
 > governance rules.
 
 ---
@@ -74,6 +75,24 @@ Seed deterministic demo data (20 cases / 40 tasks / 100 audit logs):
 ```powershell
 .\scripts\seed.ps1
 ```
+
+## AI Organization Layer (Phase 2)
+
+The org layer is the "HR system for AI employees" — no AI reasoning yet:
+
+- **Employees (agents)** — AI COO (`AGT-COO`), Return Agent (`AGT-RET`),
+  Refund Agent (`AGT-RFD`), Dispute Agent (`AGT-DSP`), each with a department,
+  manager, status (`ACTIVE/PAUSED/TRAINING/DISABLED/ERROR`), mode
+  (`HUMAN_CONTROLLED` by default), responsibilities and restrictions.
+- **Permissions** — 9 base permissions mapped to agents via a permission matrix.
+- **Assignment Engine** — maps case type → agent (`RETURN→AGT-RET`,
+  `REFUND→AGT-RFD`, `DISPUTE→AGT-DSP`, otherwise `AGT-COO`); configurable via
+  `backend/app/config/assignment_rules.json`.
+- **KPI definitions** and **timeline** records; every agent change is audited.
+
+API: `GET /api/v1/agents`, `GET /api/v1/agents/{id}`,
+`GET /api/v1/agents/{id}/permissions|capabilities|timeline|kpis`,
+`PUT /api/v1/agents/{id}/status`.
 
 ## Folders
 

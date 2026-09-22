@@ -106,3 +106,66 @@ export interface NavItem {
   label: string;
   icon: string;
 }
+
+export type AgentStatus = "ACTIVE" | "PAUSED" | "TRAINING" | "DISABLED" | "ERROR";
+export type AgentMode = "DRAFT_ONLY" | "REVIEW_ONLY" | "HUMAN_CONTROLLED";
+export type AgentEventType = "STATUS_CHANGE" | "ASSIGNMENT" | "PERMISSION_CHANGE" | "CASE_ASSIGNMENT";
+
+export interface Employee {
+  id: number;
+  employee_code: string;
+  name: string;
+  department: string;
+  description: string | null;
+  manager_id: number | null;
+  manager_name: string | null;
+  status: AgentStatus;
+  mode: AgentMode;
+  responsibilities: string[] | null;
+  restrictions: string[] | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface EmployeeListResponse {
+  items: Employee[];
+  total: number;
+}
+
+export interface Permission {
+  permission_code: string;
+  name: string;
+  description: string | null;
+}
+
+export interface AgentCapabilities {
+  responsibilities: string[];
+  restrictions: string[];
+}
+
+export interface AgentTimeline {
+  id: number;
+  employee_id: number;
+  event_type: AgentEventType;
+  description: string | null;
+  data: Record<string, unknown> | null;
+  timestamp: string;
+}
+
+export interface KpiDefinition {
+  id: number;
+  employee_id: number;
+  name: string;
+  description: string | null;
+}
+
+export interface TaskCreateInput {
+  case_id: number;
+  title: string;
+  description?: string | null;
+  status?: TaskStatus;
+  priority?: CasePriority;
+  owner?: string | null;
+  assigned_to?: string | null;
+}

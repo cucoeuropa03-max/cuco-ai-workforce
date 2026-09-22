@@ -4,19 +4,25 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/common/PageHeader";
 import Badge from "@/components/common/Badge";
+import Modal from "@/components/common/Modal";
+import TaskForm from "@/components/tasks/TaskForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { listCases, listTasks } from "@/lib/api";
+import { completeTask, createTask, listCases, listTasks } from "@/lib/api";
 import { KANBAN_COLUMNS } from "@/lib/enums";
 import { formatDateShort, priorityTone, taskStatusTone } from "@/lib/format";
-import type { Task } from "@/types";
+import type { Case, Task, TaskCreateInput } from "@/types";
 
 export default function TasksPage() {
   const { t } = useI18n();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [cases, setCases] = useState<Case[]>([]);
   const [caseMap, setCaseMap] = useState<Record<number, string>>({});
   const [view, setView] = useState<"table" | "board">("table");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -25,6 +31,7 @@ export default function TasksPage() {
       .then(([taskRes, caseRes]) => {
         if (!cancelled) {
           setTasks(taskRes.items);
+          setCases(caseRes.items);
           const map: Record<number, string> = {};
           for (const c of caseRes.items) map[c.id] = c.case_number;
           setCaseMap(map);
@@ -40,7 +47,7 @@ export default function TasksPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const grouped = useMemo(() => {
     const g: Record<string, Task[]> = {};
@@ -51,25 +58,57 @@ export default function TasksPage() {
     return g;
   }, [tasks]);
 
+  async function handleCreate(values: TaskCreateInput) {
+    await createTask(values);
+    setShowCreate(false);
+    setReloadKey((k) => k + 1);
+  }
+
+  async function handleComplete(taskId: number) {
+    setActionError(null);
+    try {
+      await completeTask(taskId);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  const isDone = (task: Task) => task.status === "DONE" || task.status === "CANCELLED";
+
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between gap-4">
         <PageHeader title={t("pages.tasks.title")} description={t("pages.tasks.description")} />
-        <div className="flex rounded-md border border-slate-200 bg-white p-0.5">
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex rounded-md border border-slate-200 bg-white p-0.5">
+            <button
+              onClick={() => setView("table")}
+              className={`rounded px-3 py-1.5 text-sm ${view === "table" ? "bg-primary text-white" : "text-slate-600"}`}
+            >
+              {t("tasks.view.table")}
+            </button>
+            <button
+              onClick={() => setView("board")}
+              className={`rounded px-3 py-1.5 text-sm ${view === "board" ? "bg-primary text-white" : "text-slate-600"}`}
+            >
+              {t("tasks.view.board")}
+            </button>
+          </div>
           <button
-            onClick={() => setView("table")}
-            className={`rounded px-3 py-1.5 text-sm ${view === "table" ? "bg-primary text-white" : "text-slate-600"}`}
+            onClick={() => setShowCreate(true)}
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90"
           >
-            {t("tasks.view.table")}
-          </button>
-          <button
-            onClick={() => setView("board")}
-            className={`rounded px-3 py-1.5 text-sm ${view === "board" ? "bg-primary text-white" : "text-slate-600"}`}
-          >
-            {t("tasks.view.board")}
+            + {t("tasks.newTask")}
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="mt-4 rounded-md border border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger">
+          {actionError}
+        </div>
+      )}
 
       {loading ? (
         <div className="mt-6 p-6 text-slate-500">{t("common.loading")}</div>
@@ -92,6 +131,7 @@ export default function TasksPage() {
                   <th className="px-4 py-3">{t("tasks.columns.priority")}</th>
                   <th className="px-4 py-3">{t("tasks.columns.assignee")}</th>
                   <th className="px-4 py-3">{t("tasks.columns.created")}</th>
+                  <th className="px-4 py-3">{t("tasks.columns.actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -112,6 +152,15 @@ export default function TasksPage() {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{task.assigned_to ?? "—"}</td>
                     <td className="px-4 py-3 text-slate-500">{formatDateShort(task.created_at)}</td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => handleComplete(task.id)}
+                        disabled={isDone(task)}
+                        className="rounded-md bg-success px-2.5 py-1 text-xs font-medium text-white transition hover:bg-success/90 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {t("tasks.complete")}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -135,7 +184,18 @@ export default function TasksPage() {
                     <div className="mt-1 font-mono text-xs text-slate-400">{task.task_number}</div>
                     <div className="mt-2 flex items-center justify-between">
                       <Badge tone={priorityTone(task.priority)}>{t(`priority.${task.priority}`)}</Badge>
-                      <span className="text-xs text-slate-500">{task.assigned_to ?? "—"}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500">{task.assigned_to ?? "—"}</span>
+                        {!isDone(task) && (
+                          <button
+                            onClick={() => handleComplete(task.id)}
+                            title={t("tasks.complete")}
+                            className="rounded bg-success/10 px-1.5 py-0.5 text-xs font-medium text-success transition hover:bg-success/20"
+                          >
+                            ✓
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -147,6 +207,10 @@ export default function TasksPage() {
           ))}
         </div>
       )}
+
+      <Modal open={showCreate} title={t("taskForm.createTitle")} onClose={() => setShowCreate(false)}>
+        <TaskForm cases={cases} onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
+      </Modal>
     </div>
   );
 }

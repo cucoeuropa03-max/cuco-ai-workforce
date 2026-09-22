@@ -49,6 +49,20 @@ export const KANBAN_COLUMNS = [
 
 export const PLATFORMS = ["Miravia", "AliExpress", "Odoo", "Manual"] as const;
 
+export const AGENT_STATUSES = [
+  "ACTIVE",
+  "PAUSED",
+  "TRAINING",
+  "DISABLED",
+  "ERROR",
+] as const;
+
+export const AGENT_MODES = [
+  "DRAFT_ONLY",
+  "REVIEW_ONLY",
+  "HUMAN_CONTROLLED",
+] as const;
+
 /** Allowed next statuses for a case (mirrors the backend state machine). */
 export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],

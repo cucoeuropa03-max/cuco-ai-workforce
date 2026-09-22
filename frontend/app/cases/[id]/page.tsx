@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
+import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, getCase, getCaseAudit, listTasks, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listTasks, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   caseStatusTone,
@@ -15,7 +16,7 @@ import {
   riskTone,
   taskStatusTone,
 } from "@/lib/format";
-import type { AuditLog, Case, Task } from "@/types";
+import type { AuditLog, Case, CaseCreateInput, Task } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -60,6 +61,7 @@ export default function CaseDetailPage() {
 
   const [assignOpen, setAssignOpen] = useState(false);
   const [closeOpen, setCloseOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const [assignAgent, setAssignAgent] = useState("");
   const [assignOwner, setAssignOwner] = useState("");
   const [nextStatus, setNextStatus] = useState("");
@@ -154,6 +156,30 @@ export default function CaseDetailPage() {
     }
   }
 
+  async function handleEdit(values: CaseCreateInput) {
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await updateCase(caseId, { ...values });
+      setEditOpen(false);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleCompleteTask(taskId: number) {
+    setActionError(null);
+    try {
+      await completeTask(taskId);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    }
+  }
+
   function openAssign() {
     setAssignAgent(caseData!.assigned_agent ?? "");
     setAssignOwner(caseData!.owner ?? "");
@@ -228,6 +254,16 @@ export default function CaseDetailPage() {
           )}
 
           <button
+            onClick={() => {
+              setActionError(null);
+              setEditOpen(true);
+            }}
+            className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-50"
+          >
+            {t("caseDetail.edit")}
+          </button>
+
+          <button
             onClick={openAssign}
             className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-50"
           >
@@ -293,7 +329,8 @@ export default function CaseDetailPage() {
                 <th className="py-2 pr-4">{t("tasks.columns.title")}</th>
                 <th className="py-2 pr-4">{t("tasks.columns.status")}</th>
                 <th className="py-2 pr-4">{t("tasks.columns.priority")}</th>
-                <th className="py-2">{t("tasks.columns.assignee")}</th>
+                <th className="py-2 pr-4">{t("tasks.columns.assignee")}</th>
+                <th className="py-2">{t("tasks.columns.actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -307,7 +344,16 @@ export default function CaseDetailPage() {
                   <td className="py-2 pr-4">
                     <Badge tone={priorityTone(task.priority)}>{t(`priority.${task.priority}`)}</Badge>
                   </td>
-                  <td className="py-2 text-slate-600">{task.assigned_to ?? "—"}</td>
+                  <td className="py-2 pr-4 text-slate-600">{task.assigned_to ?? "—"}</td>
+                  <td className="py-2">
+                    <button
+                      onClick={() => handleCompleteTask(task.id)}
+                      disabled={task.status === "DONE" || task.status === "CANCELLED"}
+                      className="rounded-md bg-success px-2.5 py-1 text-xs font-medium text-white transition hover:bg-success/90 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {t("tasks.complete")}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -347,6 +393,24 @@ export default function CaseDetailPage() {
           </table>
         )}
       </Section>
+
+      <Modal open={editOpen} title={t("caseDetail.edit")} onClose={() => setEditOpen(false)}>
+        <CaseForm
+          onSubmit={handleEdit}
+          onCancel={() => setEditOpen(false)}
+          submitLabel={t("common.save")}
+          initial={{
+            title: caseData.title,
+            description: caseData.description ?? "",
+            platform: caseData.platform ?? "",
+            case_type: caseData.case_type,
+            risk_level: caseData.risk_level,
+            priority: caseData.priority,
+            owner: caseData.owner ?? "",
+            assigned_agent: caseData.assigned_agent ?? "",
+          }}
+        />
+      </Modal>
 
       <Modal open={assignOpen} title={t("caseDetail.assignTitle")} onClose={() => setAssignOpen(false)}>
         <form onSubmit={handleAssign} className="space-y-3">

@@ -1,0 +1,8 @@
+{
+  "RETURN": "AGT-RET",
+  "REFUND": "AGT-RFD",
+  "DISPUTE": "AGT-DSP",
+  "KNOWLEDGE": "AGT-COO",
+  "OTHER": "AGT-COO",
+  "UNKNOWN": "AGT-COO"
+}

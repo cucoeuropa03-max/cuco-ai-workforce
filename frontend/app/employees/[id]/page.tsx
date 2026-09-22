@@ -1,0 +1,230 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import Badge from "@/components/common/Badge";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import {
+  getAgent,
+  getAgentCapabilities,
+  getAgentKpis,
+  getAgentPermissions,
+  getAgentTimeline,
+  listCases,
+} from "@/lib/api";
+import { agentStatusTone, caseStatusTone, formatDate, priorityTone } from "@/lib/format";
+import type {
+  AgentCapabilities,
+  AgentTimeline,
+  Case,
+  Employee,
+  KpiDefinition,
+  Permission,
+} from "@/types";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-6">
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        {title}
+      </h2>
+      <div className="rounded-lg border border-slate-200 bg-white p-4">{children}</div>
+    </div>
+  );
+}
+
+export default function EmployeeDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const agentId = Number(id);
+  const { t } = useI18n();
+
+  const [agent, setAgent] = useState<Employee | null>(null);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [capabilities, setCapabilities] = useState<AgentCapabilities | null>(null);
+  const [timeline, setTimeline] = useState<AgentTimeline[]>([]);
+  const [kpis, setKpis] = useState<KpiDefinition[]>([]);
+  const [assignedCases, setAssignedCases] = useState<Case[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!agentId) return;
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([
+      getAgent(agentId),
+      getAgentPermissions(agentId),
+      getAgentCapabilities(agentId),
+      getAgentTimeline(agentId),
+      getAgentKpis(agentId),
+      listCases({ limit: 200 }),
+    ])
+      .then(([a, p, c, tl, kp, cs]) => {
+        if (!cancelled) {
+          setAgent(a);
+          setPermissions(p);
+          setCapabilities(c);
+          setTimeline(tl);
+          setKpis(kp);
+          setAssignedCases(cs.items.filter((x) => x.assigned_agent === a.name));
+          setError(null);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [agentId]);
+
+  if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
+  if (error)
+    return (
+      <div className="p-6 text-red-600">
+        {t("common.error")}: {error}
+      </div>
+    );
+  if (!agent) return <div className="p-6 text-slate-500">{t("employeeDetail.notFound")}</div>;
+
+  return (
+    <div>
+      <Link href="/employees" className="text-sm text-secondary hover:underline">
+        ← {t("employeeDetail.back")}
+      </Link>
+
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold text-primary">{agent.name}</h1>
+        <span className="font-mono text-sm text-slate-400">{agent.employee_code}</span>
+        <Badge tone={agentStatusTone(agent.status)}>{t(`agentStatus.${agent.status}`)}</Badge>
+        <Badge tone="gray">{t(`agentMode.${agent.mode}`)}</Badge>
+      </div>
+
+      <Section title={t("employeeDetail.profile")}>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3">
+          <div>
+            <div className="text-xs uppercase text-slate-400">{t("employeeDetail.department")}</div>
+            <div className="mt-0.5 text-sm text-slate-700">{agent.department}</div>
+          </div>
+          <div>
+            <div className="text-xs uppercase text-slate-400">{t("employeeDetail.manager")}</div>
+            <div className="mt-0.5 text-sm text-slate-700">{agent.manager_name ?? "—"}</div>
+          </div>
+          <div>
+            <div className="text-xs uppercase text-slate-400">{t("employeeDetail.version")}</div>
+            <div className="mt-0.5 text-sm text-slate-700">v{agent.version}</div>
+          </div>
+        </div>
+        {agent.description && (
+          <p className="mt-4 text-sm text-slate-600">{agent.description}</p>
+        )}
+      </Section>
+
+      <Section title={t("employeeDetail.responsibilities")}>
+        <ul className="list-inside list-disc space-y-1 text-sm text-slate-700">
+          {(capabilities?.responsibilities ?? []).map((r, i) => (
+            <li key={i}>{r}</li>
+          ))}
+        </ul>
+        {(capabilities?.restrictions ?? []).length > 0 && (
+          <>
+            <h3 className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {t("employeeDetail.restrictions")}
+            </h3>
+            <ul className="mt-1 list-inside list-disc space-y-1 text-sm text-danger">
+              {(capabilities?.restrictions ?? []).map((r, i) => (
+                <li key={i}>{r}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </Section>
+
+      <Section title={t("employeeDetail.permissions")}>
+        {permissions.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("employeeDetail.noPermissions")}</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {permissions.map((p) => (
+              <span key={p.permission_code} className="rounded-full bg-secondary/10 px-3 py-1 text-xs font-medium text-secondary">
+                {p.permission_code}
+              </span>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section title={t("employeeDetail.assignedCases")}>
+        {assignedCases.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("employeeDetail.noAssignedCases")}</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="py-2 pr-4">{t("cases.columns.caseNumber")}</th>
+                <th className="py-2 pr-4">{t("cases.columns.title")}</th>
+                <th className="py-2 pr-4">{t("cases.columns.status")}</th>
+                <th className="py-2">{t("cases.columns.priority")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {assignedCases.map((c) => (
+                <tr key={c.id}>
+                  <td className="py-2 pr-4 font-mono text-xs">
+                    <Link href={`/cases/${c.id}`} className="text-secondary hover:underline">
+                      {c.case_number}
+                    </Link>
+                  </td>
+                  <td className="py-2 pr-4 text-slate-700">{c.title}</td>
+                  <td className="py-2 pr-4">
+                    <Badge tone={caseStatusTone(c.status)}>{t(`status.${c.status}`)}</Badge>
+                  </td>
+                  <td className="py-2">
+                    <Badge tone={priorityTone(c.priority)}>{t(`priority.${c.priority}`)}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={t("employeeDetail.kpis")}>
+        {kpis.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("employeeDetail.noKpis")}</p>
+        ) : (
+          <ul className="list-inside list-disc space-y-1 text-sm text-slate-700">
+            {kpis.map((kpi) => (
+              <li key={kpi.id}>{kpi.name}</li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
+      <Section title={t("employeeDetail.timeline")}>
+        {timeline.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("employeeDetail.noTimeline")}</p>
+        ) : (
+          <ol className="space-y-3">
+            {timeline.map((entry) => (
+              <li key={entry.id} className="flex items-start gap-3 text-sm">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-secondary" />
+                <div>
+                  <div className="font-medium text-slate-700">
+                    {t(`agentEvent.${entry.event_type}`)}
+                  </div>
+                  <div className="text-slate-600">{entry.description}</div>
+                  <div className="text-xs text-slate-400">{formatDate(entry.timestamp)}</div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Section>
+    </div>
+  );
+}

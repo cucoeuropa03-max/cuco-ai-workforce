@@ -45,3 +45,25 @@ class TaskStatus(str, Enum):
     BLOCKED = "BLOCKED"
     DONE = "DONE"
     CANCELLED = "CANCELLED"
+
+
+class AgentStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    PAUSED = "PAUSED"
+    TRAINING = "TRAINING"
+    DISABLED = "DISABLED"
+    ERROR = "ERROR"
+
+
+class AgentMode(str, Enum):
+    DRAFT_ONLY = "DRAFT_ONLY"
+    REVIEW_ONLY = "REVIEW_ONLY"
+    HUMAN_CONTROLLED = "HUMAN_CONTROLLED"
+
+
+class AgentEventType(str, Enum):
+    STATUS_CHANGE = "STATUS_CHANGE"
+    ASSIGNMENT = "ASSIGNMENT"
+    PERMISSION_CHANGE = "PERMISSION_CHANGE"
+    CASE_ASSIGNMENT = "CASE_ASSIGNMENT"
+

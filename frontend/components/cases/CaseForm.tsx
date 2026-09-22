@@ -33,12 +33,19 @@ const INITIAL: FormState = {
 export default function CaseForm({
   onSubmit,
   onCancel,
+  initial,
+  submitLabel,
 }: {
   onSubmit: (values: CaseCreateInput) => Promise<void>;
   onCancel: () => void;
+  initial?: Partial<FormState> | null;
+  submitLabel?: string;
 }) {
   const { t } = useI18n();
-  const [values, setValues] = useState<FormState>(INITIAL);
+  const [values, setValues] = useState<FormState>(() => ({
+    ...INITIAL,
+    ...(initial ?? {}),
+  }));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -201,7 +208,7 @@ export default function CaseForm({
           disabled={submitting}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-50"
         >
-          {submitting ? t("common.saving") : t("caseForm.submit")}
+          {submitting ? t("common.saving") : (submitLabel ?? t("caseForm.submit"))}
         </button>
       </div>
     </form>

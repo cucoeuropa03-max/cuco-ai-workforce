@@ -1,4 +1,4 @@
-import type { CasePriority, CaseStatus, RiskLevel, TaskStatus } from "@/types";
+import type { AgentStatus, CasePriority, CaseStatus, RiskLevel, TaskStatus } from "@/types";
 
 export type BadgeTone =
   | "green"
@@ -83,6 +83,23 @@ export function riskTone(risk: RiskLevel): BadgeTone {
       return "teal";
     case "L1":
       return "green";
+    default:
+      return "gray";
+  }
+}
+
+export function agentStatusTone(status: AgentStatus): BadgeTone {
+  switch (status) {
+    case "ACTIVE":
+      return "green";
+    case "PAUSED":
+      return "amber";
+    case "TRAINING":
+      return "blue";
+    case "DISABLED":
+      return "gray";
+    case "ERROR":
+      return "red";
     default:
       return "gray";
   }

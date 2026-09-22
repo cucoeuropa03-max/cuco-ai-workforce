@@ -10,7 +10,7 @@ if str(BACKEND_DIR) not in sys.path:
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database.base import Base
@@ -50,3 +50,45 @@ def client(db_engine):
     with TestClient(app) as c:
         yield c
     app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def seeded_org(db_engine):
+    """Seed 9 permissions + 4 AI employees, returning their ids."""
+    from app.models.employee import Employee
+    from app.models.enums import AgentMode, AgentStatus
+    from app.models.permission import Permission
+
+    codes = [
+        "CASE_VIEW", "CASE_CREATE", "CASE_ASSIGN", "TASK_CREATE", "TASK_ASSIGN",
+        "APPROVAL_CREATE", "KNOWLEDGE_VIEW", "KNOWLEDGE_REVIEW", "AUDIT_VIEW",
+    ]
+    with Session(db_engine) as db:
+        perms = {c: Permission(permission_code=c, name=c, description="") for c in codes}
+        for p in perms.values():
+            db.add(p)
+        db.flush()
+
+        def mk(code, name, department, perm_codes, manager=None):
+            e = Employee(
+                employee_code=code,
+                name=name,
+                department=department,
+                status=AgentStatus.ACTIVE,
+                mode=AgentMode.HUMAN_CONTROLLED,
+                responsibilities=[f"Handle {department}"],
+                restrictions=["No refunds"],
+            )
+            db.add(e)
+            db.flush()
+            e.permissions = [perms[c] for c in perm_codes]
+            if manager is not None:
+                e.manager = manager
+            return e
+
+        coo = mk("AGT-COO", "AI COO", "Operations", ["CASE_VIEW", "CASE_ASSIGN", "APPROVAL_CREATE"])
+        ret = mk("AGT-RET", "Return Agent", "Returns", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
+        rfd = mk("AGT-RFD", "Refund Agent", "Refunds", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
+        dsp = mk("AGT-DSP", "Dispute Agent", "Disputes", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
+        db.commit()
+        return {"coo": coo.id, "ret": ret.id, "rfd": rfd.id, "dsp": dsp.id}
