@@ -12,8 +12,10 @@ tasks, knowledge, learning) and integrate with external systems.
 
 1. This project is an **AI Workforce Platform**. It is not a general-purpose
    playground.
-2. **No production integrations** in Phase 0 (or until explicitly approved) —
-   this includes Miravia, AliExpress, Odoo, WeKnora, Cumora and DingTalk.
+2. **No production integrations** — Miravia, AliExpress, Odoo, Cumora and
+   DingTalk remain off-limits. WeKnora is integrated but **Mock by default**
+   (`WEKNORA_MODE=MOCK`); never connect to a real WeKnora deployment or enable
+   knowledge writes without explicit approval.
 3. **No automatic execution** of business actions.
 4. **No refunds.**
 5. **No dispute submission.**
@@ -22,6 +24,19 @@ tasks, knowledge, learning) and integrate with external systems.
 8. **Human approval is required for all future business actions.** Any feature
    that triggers a real-world side effect (money, inventory, refunds, disputes,
    customer-facing messages) MUST require an explicit human confirmation step.
+
+## Knowledge (WeKnora) rules
+
+- **WeKnora is the single source of truth** for enterprise knowledge. Never add
+  a second RAG/vector store, document parser, embedding or reranking service.
+- **Never bypass the scope matrix.** An agent's knowledge access is defined in
+  `knowledge/config/weknora_collections.yaml` and enforced server-side.
+- **Never auto-publish knowledge.** Publishing is human-only and gated by
+  `WEKNORA_ENABLE_WRITE`.
+- **Every formal knowledge write must be linked to an APPROVED
+  `KNOWLEDGE_APPROVAL`** decided by a human, with a matching payload hash.
+- **After changing the WeKnora adapter**, run the integration tests and the full
+  regression suite.
 
 ## Architecture rules
 
@@ -36,6 +51,8 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 0 — Foundation.** Only architecture scaffolding exists. No business
-models, no integrations, no AI-agent logic. Do not add business features without
-explicit instruction to move to the next phase.
+**Phase 4 — WeKnora Knowledge Integration.** Phases 0–3 (foundation, Case
+Engine, AI Organization, Approval Center) are complete. The knowledge layer
+treats WeKnora as the single knowledge platform (Mock by default). Do not add
+production knowledge connections or knowledge writes without explicit
+instruction.

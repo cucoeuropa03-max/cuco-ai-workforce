@@ -240,3 +240,175 @@ export interface ApprovalDecisionInput {
   comment?: string | null;
   reviewer?: string | null;
 }
+
+// ---- Phase 4: WeKnora Knowledge ----
+
+export type KnowledgeStatus =
+  | "DRAFT"
+  | "UNDER_REVIEW"
+  | "APPROVED"
+  | "SUPERSEDED"
+  | "ARCHIVED"
+  | "UNKNOWN";
+
+export type KnowledgeQueryStatus =
+  | "SUCCESS"
+  | "NO_RELIABLE_KNOWLEDGE"
+  | "KNOWLEDGE_CONFLICT"
+  | "KNOWLEDGE_SERVICE_UNAVAILABLE"
+  | "ACCESS_DENIED"
+  | "ERROR";
+
+export type KnowledgePublicationStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "PUBLISHED"
+  | "FAILED"
+  | "CANCELLED";
+
+export type KnowledgeOperationType = "CREATE_DRAFT" | "PUBLISH";
+
+export interface WeKnoraHealth {
+  mode: string;
+  available: boolean;
+  healthy: boolean;
+  latency_ms: number | null;
+  message: string | null;
+  workspace_configured: boolean;
+  write_enabled: boolean;
+}
+
+export interface WeKnoraKnowledgeBase {
+  knowledge_base_id: string;
+  workspace_id: string | null;
+  name: string;
+  description: string | null;
+  document_count: number | null;
+  scope_code: string | null;
+}
+
+export interface KnowledgeHit {
+  external_knowledge_id: string;
+  external_knowledge_base_id: string;
+  title: string;
+  scope_code: string | null;
+  version: string | null;
+  status: KnowledgeStatus;
+  source_url: string | null;
+  source_type: string | null;
+  quoted_text: string;
+  relevance_score: number;
+  conflicting: boolean;
+}
+
+export interface KnowledgeReference {
+  id: number;
+  case_id: number | null;
+  agent_id: number | null;
+  query_id: number | null;
+  external_knowledge_id: string;
+  external_knowledge_base_id: string | null;
+  title: string;
+  scope_code: string | null;
+  knowledge_version: string | null;
+  knowledge_status: KnowledgeStatus;
+  source_url: string | null;
+  source_type: string | null;
+  quoted_text: string | null;
+  relevance_score: number;
+  content_hash: string | null;
+  retrieved_at: string;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface KnowledgeQuery {
+  id: number;
+  query_number: string;
+  case_id: number | null;
+  agent_id: number | null;
+  search_text: string;
+  platform: string | null;
+  case_type: CaseType | null;
+  language: string | null;
+  requested_scopes: string[] | null;
+  applied_scopes: string[] | null;
+  result_count: number;
+  status: KnowledgeQueryStatus;
+  latency_ms: number | null;
+  error_code: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface KnowledgeSearchResult {
+  status: KnowledgeQueryStatus;
+  message: string | null;
+  query_id: number;
+  query_number: string;
+  applied_scopes: string[];
+  hits: KnowledgeHit[];
+  references: KnowledgeReference[];
+  latency_ms: number | null;
+}
+
+export interface AgentKnowledgeScope {
+  scope_code: string;
+  display_name: string | null;
+  can_search: boolean;
+  can_view_source: boolean;
+  can_propose_change: boolean;
+  can_publish: boolean;
+  source: string;
+}
+
+export interface KnowledgeCollection {
+  local_scope_code: string;
+  display_name: string | null;
+  external_workspace_id: string | null;
+  external_knowledge_base_id: string | null;
+  allowed_agents: string[];
+  allowed_case_types: string[];
+  allowed_platforms: string[];
+  allowed_languages: string[];
+  minimum_status: string | null;
+  searchable: boolean;
+  writable: boolean;
+  requires_approval: boolean;
+  description: string | null;
+  configured: boolean;
+}
+
+export interface KnowledgePublication {
+  id: number;
+  publication_number: string;
+  approval_id: number | null;
+  lesson_reference: string | null;
+  target_scope_code: string;
+  operation_type: KnowledgeOperationType;
+  payload_hash: string | null;
+  external_operation_id: string | null;
+  status: KnowledgePublicationStatus;
+  requested_by: string | null;
+  published_by: string | null;
+  requested_at: string;
+  published_at: string | null;
+  error_code: string | null;
+  error_message: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface CaseKnowledgeResponse {
+  queries: KnowledgeQuery[];
+  references: KnowledgeReference[];
+  service_status: WeKnoraHealth;
+}
+
+export interface ChangeProposalResponse {
+  approval: Approval;
+  publication: KnowledgePublication;
+}

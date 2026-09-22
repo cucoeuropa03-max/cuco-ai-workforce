@@ -80,6 +80,36 @@ export const APPROVAL_STATUSES = [
   "CANCELLED",
 ] as const;
 
+export const KNOWLEDGE_STATUSES = [
+  "DRAFT",
+  "UNDER_REVIEW",
+  "APPROVED",
+  "SUPERSEDED",
+  "ARCHIVED",
+  "UNKNOWN",
+] as const;
+
+export const KNOWLEDGE_QUERY_STATUSES = [
+  "SUCCESS",
+  "NO_RELIABLE_KNOWLEDGE",
+  "KNOWLEDGE_CONFLICT",
+  "KNOWLEDGE_SERVICE_UNAVAILABLE",
+  "ACCESS_DENIED",
+  "ERROR",
+] as const;
+
+export const KNOWLEDGE_PUBLICATION_STATUSES = [
+  "PENDING",
+  "IN_PROGRESS",
+  "PUBLISHED",
+  "FAILED",
+  "CANCELLED",
+] as const;
+
+export const KNOWLEDGE_OPERATION_TYPES = ["CREATE_DRAFT", "PUBLISH"] as const;
+
+export const LANGUAGES = ["es", "en", "zh"] as const;
+
 /** Allowed next statuses for a case (mirrors the backend state machine). */
 export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],

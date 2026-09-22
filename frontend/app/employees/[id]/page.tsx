@@ -8,6 +8,7 @@ import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   getAgent,
   getAgentCapabilities,
+  getAgentKnowledgeScopes,
   getAgentKpis,
   getAgentPermissions,
   getAgentTimeline,
@@ -18,6 +19,7 @@ import { AGENT_STATUSES } from "@/lib/enums";
 import { agentStatusTone, caseStatusTone, formatDate, priorityTone } from "@/lib/format";
 import type {
   AgentCapabilities,
+  AgentKnowledgeScope,
   AgentTimeline,
   Case,
   Employee,
@@ -46,6 +48,7 @@ export default function EmployeeDetailPage() {
   const [capabilities, setCapabilities] = useState<AgentCapabilities | null>(null);
   const [timeline, setTimeline] = useState<AgentTimeline[]>([]);
   const [kpis, setKpis] = useState<KpiDefinition[]>([]);
+  const [knowledgeScopes, setKnowledgeScopes] = useState<AgentKnowledgeScope[]>([]);
   const [assignedCases, setAssignedCases] = useState<Case[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,15 +67,17 @@ export default function EmployeeDetailPage() {
       getAgentCapabilities(agentId),
       getAgentTimeline(agentId),
       getAgentKpis(agentId),
+      getAgentKnowledgeScopes(agentId),
       listCases({ limit: 200 }),
     ])
-      .then(([a, p, c, tl, kp, cs]) => {
+      .then(([a, p, c, tl, kp, ks, cs]) => {
         if (!cancelled) {
           setAgent(a);
           setPermissions(p);
           setCapabilities(c);
           setTimeline(tl);
           setKpis(kp);
+          setKnowledgeScopes(ks);
           setAssignedCases(cs.items.filter((x) => x.assigned_agent === a.employee_code));
           setStatusValue(a.status);
           setError(null);
@@ -199,6 +204,35 @@ export default function EmployeeDetailPage() {
               </span>
             ))}
           </div>
+        )}
+      </Section>
+
+      <Section title={t("knowledge.knowledgeScopes")}>
+        {knowledgeScopes.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("knowledge.noResults")}</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="py-2 pr-4">{t("knowledge.scopeCode")}</th>
+                <th className="py-2 pr-4">{t("knowledge.canSearch")}</th>
+                <th className="py-2 pr-4">{t("knowledge.canViewSource")}</th>
+                <th className="py-2 pr-4">{t("knowledge.canProposeChange")}</th>
+                <th className="py-2">{t("knowledge.canPublish")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {knowledgeScopes.map((s) => (
+                <tr key={s.scope_code}>
+                  <td className="py-2 pr-4 font-mono text-xs text-secondary">{s.scope_code}</td>
+                  <td className="py-2 pr-4">{s.can_search ? "✓" : "—"}</td>
+                  <td className="py-2 pr-4">{s.can_view_source ? "✓" : "—"}</td>
+                  <td className="py-2 pr-4">{s.can_propose_change ? "✓" : "—"}</td>
+                  <td className="py-2">{s.can_publish ? "✓" : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </Section>
 

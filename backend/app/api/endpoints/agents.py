@@ -13,7 +13,9 @@ from app.schemas.agent import (
     KpiDefinitionRead,
     PermissionRead,
 )
+from app.schemas.knowledge import AgentKnowledgeScopeRead
 from app.services.agent import AgentService
+from app.services.knowledge_service import KnowledgeService
 
 router = APIRouter(prefix="/agents", tags=["agents"])
 
@@ -64,3 +66,10 @@ def agent_timeline(agent_id: int, db: Session = Depends(get_db)) -> list[AgentTi
 @router.get("/{agent_id}/kpis", response_model=list[KpiDefinitionRead])
 def agent_kpis(agent_id: int, db: Session = Depends(get_db)) -> list[KpiDefinitionRead]:
     return AgentService().get_kpis(db, agent_id)
+
+
+@router.get("/{agent_id}/knowledge-scopes", response_model=list[AgentKnowledgeScopeRead])
+def agent_knowledge_scopes(
+    agent_id: int, db: Session = Depends(get_db)
+) -> list[AgentKnowledgeScopeRead]:
+    return KnowledgeService().agent_scopes(db, agent_id)

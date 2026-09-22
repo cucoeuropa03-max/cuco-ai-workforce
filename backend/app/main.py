@@ -17,6 +17,7 @@ from app.services.errors import (
     ApprovalPayloadError,
     GovernanceViolationException,
     InvalidTransitionError,
+    KnowledgeAccessDeniedError,
     NotFoundError,
 )
 
@@ -25,8 +26,8 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.3.0",
-    description="CUCO AI Workforce — Phase 2 AI Organization Layer.",
+    version="0.4.0",
+    description="CUCO AI Workforce — Phase 4 WeKnora Knowledge Integration.",
 )
 
 app.add_middleware(RequestContextMiddleware)
@@ -66,6 +67,13 @@ async def approval_payload_error_handler(
     _request: Request, exc: ApprovalPayloadError
 ) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(KnowledgeAccessDeniedError)
+async def knowledge_access_denied_handler(
+    _request: Request, exc: KnowledgeAccessDeniedError
+) -> JSONResponse:
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
 
 
 @app.get("/", tags=["meta"])

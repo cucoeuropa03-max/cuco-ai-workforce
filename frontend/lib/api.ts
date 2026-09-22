@@ -1,5 +1,6 @@
 import type {
   AgentCapabilities,
+  AgentKnowledgeScope,
   AgentTimeline,
   Approval,
   ApprovalCreateInput,
@@ -9,14 +10,23 @@ import type {
   AuditLog,
   Case,
   CaseCreateInput,
+  CaseKnowledgeResponse,
   CaseListResponse,
+  ChangeProposalResponse,
   Employee,
   EmployeeListResponse,
+  KnowledgeCollection,
+  KnowledgePublication,
+  KnowledgeQuery,
+  KnowledgeReference,
+  KnowledgeSearchResult,
   KpiDefinition,
   Permission,
   Task,
   TaskCreateInput,
   TaskListResponse,
+  WeKnoraHealth,
+  WeKnoraKnowledgeBase,
 } from "@/types";
 
 const API_BASE_URL =
@@ -159,4 +169,71 @@ export function needInfoApproval(id: number, body: ApprovalDecisionInput) {
 }
 export function getApprovalHistory(id: number) {
   return api.get<AuditLog[]>(`/api/v1/approvals/${id}/history`);
+}
+
+// ---- Phase 4: WeKnora Knowledge ----
+export function getWeKnoraHealth() {
+  return api.get<WeKnoraHealth>("/api/v1/integrations/weknora/health");
+}
+export function getWeKnoraKnowledgeBases() {
+  return api.get<WeKnoraKnowledgeBase[]>("/api/v1/integrations/weknora/knowledge-bases");
+}
+export function listKnowledgeScopes() {
+  return api.get<KnowledgeCollection[]>("/api/v1/knowledge/scopes");
+}
+export function getKnowledgeMappingStatus() {
+  return api.get<{ mode: string; total_collections: number; configured_collections: number; pending_configuration: number }>(
+    "/api/v1/knowledge/mapping-status",
+  );
+}
+export function searchKnowledge(body: {
+  case_id?: number | null;
+  agent_id?: number | null;
+  original_question: string;
+  platform?: string | null;
+  case_type?: string | null;
+  language?: string | null;
+  allowed_scopes?: string[];
+  max_results?: number;
+  include_sources?: boolean;
+}) {
+  return api.post<KnowledgeSearchResult>("/api/v1/knowledge/search", body);
+}
+export function listKnowledgeQueries(params?: Record<string, QueryValue>) {
+  return api.get<{ items: KnowledgeQuery[]; total: number }>(
+    `/api/v1/knowledge/queries${buildQuery(params)}`,
+  );
+}
+export function getKnowledgeQuery(id: number) {
+  return api.get<KnowledgeQuery>(`/api/v1/knowledge/queries/${id}`);
+}
+export function getKnowledgeReference(id: number) {
+  return api.get<KnowledgeReference>(`/api/v1/knowledge/references/${id}`);
+}
+export function getCaseKnowledge(id: number) {
+  return api.get<CaseKnowledgeResponse>(`/api/v1/cases/${id}/knowledge`);
+}
+export function getAgentKnowledgeScopes(id: number) {
+  return api.get<AgentKnowledgeScope[]>(`/api/v1/agents/${id}/knowledge-scopes`);
+}
+export function createChangeProposal(body: Record<string, unknown>) {
+  return api.post<ChangeProposalResponse>("/api/v1/knowledge/change-proposals", body);
+}
+export function createKnowledgePublication(body: {
+  approval_id: number;
+  actor_type?: string;
+  published_by?: string | null;
+}) {
+  return api.post<KnowledgePublication>("/api/v1/knowledge/publications", body);
+}
+export function getKnowledgePublication(id: number) {
+  return api.get<KnowledgePublication>(`/api/v1/knowledge/publications/${id}`);
+}
+export function getKnowledgePublicationByApproval(approvalId: number) {
+  return api.get<KnowledgePublication | null>(
+    `/api/v1/knowledge/publications/by-approval/${approvalId}`,
+  );
+}
+export function retryKnowledgePublication(id: number, body: { actor_type?: string; published_by?: string | null }) {
+  return api.post<KnowledgePublication>(`/api/v1/knowledge/publications/${id}/retry`, body);
 }

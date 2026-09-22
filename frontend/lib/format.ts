@@ -1,4 +1,13 @@
-import type { AgentStatus, ApprovalStatus, CasePriority, CaseStatus, RiskLevel, TaskStatus } from "@/types";
+import type {
+  AgentStatus,
+  ApprovalStatus,
+  CasePriority,
+  CaseStatus,
+  KnowledgePublicationStatus,
+  KnowledgeStatus,
+  RiskLevel,
+  TaskStatus,
+} from "@/types";
 
 export type BadgeTone =
   | "green"
@@ -119,6 +128,42 @@ export function approvalStatusTone(status: ApprovalStatus): BadgeTone {
       return "amber";
     case "EXPIRED":
       return "gray";
+    case "CANCELLED":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function knowledgeStatusTone(status: KnowledgeStatus): BadgeTone {
+  switch (status) {
+    case "APPROVED":
+      return "green";
+    case "UNDER_REVIEW":
+      return "blue";
+    case "DRAFT":
+      return "amber";
+    case "SUPERSEDED":
+      return "purple";
+    case "ARCHIVED":
+      return "gray";
+    case "UNKNOWN":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function publicationStatusTone(status: KnowledgePublicationStatus): BadgeTone {
+  switch (status) {
+    case "PUBLISHED":
+      return "green";
+    case "FAILED":
+      return "red";
+    case "IN_PROGRESS":
+      return "blue";
+    case "PENDING":
+      return "amber";
     case "CANCELLED":
       return "gray";
     default:

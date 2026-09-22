@@ -39,6 +39,22 @@ class Settings(BaseSettings):
     DINGTALK_APPKEY: str = ""
     DINGTALK_SECRET: str = ""
 
+    # WeKnora (Phase 4 — the single enterprise knowledge platform).
+    # Mode is MOCK by default; LOCAL/REMOTE require explicit configuration and
+    # DISABLED degrades knowledge features without taking the platform down.
+    WEKNORA_MODE: str = "MOCK"
+    WEKNORA_BASE_URL: str = ""
+    WEKNORA_API_KEY: str = ""
+    WEKNORA_WORKSPACE_ID: str = ""
+    WEKNORA_TIMEOUT_SECONDS: int = 15
+    WEKNORA_MAX_RETRIES: int = 2
+    WEKNORA_VERIFY_SSL: bool = True
+    WEKNORA_DEFAULT_LANGUAGE: str = "es"
+    # Write access is OFF by default and must be explicitly enabled before any
+    # controlled publication may reach the WeKnora write API.
+    WEKNORA_ENABLE_WRITE: bool = False
+    WEKNORA_ENABLE_MCP: bool = False
+
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
         env_file_encoding="utf-8",

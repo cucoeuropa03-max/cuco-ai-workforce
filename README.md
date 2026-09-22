@@ -4,10 +4,12 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 3 — Approval Center & Governance Engine.** The system
-> has a Case → Task → Audit Log workflow, an AI-employee organization, and an
-> approval/governance layer under `/api/v1/*`. No AI reasoning engines or
-> third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for governance rules.
+> **Current status: Phase 4 — WeKnora Knowledge Integration.** The system has
+> a Case → Task → Audit Log workflow, an AI-employee organization, an
+> approval/governance layer, and a knowledge layer that treats WeKnora as the
+> single source of truth (Mock by default). No AI reasoning engines or
+> production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
+> governance rules.
 
 ---
 
@@ -113,6 +115,33 @@ API: `POST/GET /api/v1/approvals`, `GET /api/v1/approvals/{id}`,
 `POST /api/v1/approvals/{id}/approve|reject|need-info`,
 `GET /api/v1/approvals/{id}/history`.
 
+## WeKnora Knowledge Integration (Phase 4)
+
+WeKnora is the **single enterprise knowledge platform**. The workbench requests
+retrieval, shows citations, saves minimal citation snapshots, controls each
+agent's knowledge scope, and — only after a human-approved `KNOWLEDGE_APPROVAL`
+— performs a controlled write. It never re-implements RAG/vector storage.
+
+- **Run modes** — `WEKNORA_MODE=MOCK` (default, fixed demo data) · `LOCAL` ·
+  `REMOTE` · `DISABLED` (safe degradation). See
+  [docs/weknora_integration.md](docs/weknora_integration.md).
+- **Client abstraction** — `WeKnoraClient` with Mock / API / MCP / Disabled
+  transports in `backend/app/integrations/weknora/`.
+- **Scope matrix** — 10 knowledge domains configured in
+  `knowledge/config/weknora_collections.yaml`; enforced server-side. See
+  [docs/knowledge_scope_matrix.md](docs/knowledge_scope_matrix.md).
+- **Governance** — approval and publication are separate; agents can never
+  publish. See [docs/knowledge_governance.md](docs/knowledge_governance.md).
+
+API: `GET /api/v1/integrations/weknora/health|knowledge-bases`,
+`POST /api/v1/knowledge/search`, `GET /api/v1/knowledge/queries`,
+`GET /api/v1/knowledge/references/{id}`,
+`GET /api/v1/cases/{id}/knowledge`,
+`GET /api/v1/agents/{id}/knowledge-scopes`,
+`POST /api/v1/knowledge/change-proposals|publications`,
+`GET /api/v1/knowledge/publications/{id}`,
+`POST /api/v1/knowledge/publications/{id}/retry`.
+
 ## Folders
 
 ```
@@ -130,9 +159,9 @@ cuco-ai-workforce/
 │       ├── services/  # Business logic
 │       ├── providers/ # External/AI providers (future)
 │       ├── agents/    # AI-agent logic (future)
-│       ├── integrations/ # Third-party connectors (future)
+│       ├── integrations/ # Third-party connectors (WeKnora in Phase 4)
 │       └── audit/     # Audit trail (future)
-├── knowledge/         # Knowledge base content (future WeKnora)
+├── knowledge/         # Knowledge base content + scope matrix (WeKnora)
 ├── data/              # SQLite database file
 ├── logs/              # Structured JSON logs
 ├── scripts/           # PowerShell automation
@@ -212,3 +241,9 @@ cd backend
 
 All configuration is read from environment variables (see `.env.example`). Never
 commit real secrets; copy `.env.example` to `.env` and fill in values.
+
+WeKnora settings (Phase 4): `WEKNORA_MODE` (default `MOCK`), `WEKNORA_BASE_URL`,
+`WEKNORA_API_KEY`, `WEKNORA_WORKSPACE_ID`, `WEKNORA_TIMEOUT_SECONDS`,
+`WEKNORA_MAX_RETRIES`, `WEKNORA_VERIFY_SSL`, `WEKNORA_DEFAULT_LANGUAGE`,
+`WEKNORA_ENABLE_WRITE` (default `false`) and `WEKNORA_ENABLE_MCP`.
+See [docs/weknora_troubleshooting_windows.md](docs/weknora_troubleshooting_windows.md).

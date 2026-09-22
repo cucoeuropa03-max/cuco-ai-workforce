@@ -18,9 +18,18 @@ from app.models.enums import (
     CasePriority,
     CaseStatus,
     CaseType,
+    KnowledgeOperationType,
+    KnowledgePublicationStatus,
+    KnowledgeQueryStatus,
+    KnowledgeStatus,
     RiskLevel,
     TaskStatus,
+    WeKnoraMode,
 )
+from app.models.knowledge_access_scope import KnowledgeAccessScope
+from app.models.knowledge_publication import KnowledgePublication
+from app.models.knowledge_query import KnowledgeQuery
+from app.models.knowledge_reference import KnowledgeReference
 from app.models.kpi_definition import KpiDefinition
 from app.models.permission import Permission
 from app.models.task import Task
@@ -34,6 +43,10 @@ __all__ = [
     "KpiDefinition",
     "AgentTimeline",
     "Approval",
+    "KnowledgeReference",
+    "KnowledgeQuery",
+    "KnowledgeAccessScope",
+    "KnowledgePublication",
     "CaseStatus",
     "CasePriority",
     "RiskLevel",
@@ -45,4 +58,9 @@ __all__ = [
     "ApprovalType",
     "ApprovalStatus",
     "ApprovalEvent",
+    "WeKnoraMode",
+    "KnowledgeStatus",
+    "KnowledgeQueryStatus",
+    "KnowledgeOperationType",
+    "KnowledgePublicationStatus",
 ]

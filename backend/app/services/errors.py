@@ -27,3 +27,10 @@ class GovernanceViolationException(Exception):
 
 class ApprovalPayloadError(Exception):
     """Raised when an approval payload is missing required fields."""
+
+
+class KnowledgeAccessDeniedError(Exception):
+    """Raised when an agent attempts to search outside its knowledge scope."""
+
+    def __init__(self, message: str = "Knowledge access denied") -> None:
+        super().__init__(message)

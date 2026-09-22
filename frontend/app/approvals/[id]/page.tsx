@@ -7,13 +7,16 @@ import Badge from "@/components/common/Badge";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import {
   approveApproval,
+  createKnowledgePublication,
   getApproval,
   getApprovalHistory,
+  getKnowledgePublicationByApproval,
   needInfoApproval,
   rejectApproval,
+  retryKnowledgePublication,
 } from "@/lib/api";
-import { approvalStatusTone, formatDate, riskTone } from "@/lib/format";
-import type { Approval, AuditLog } from "@/types";
+import { approvalStatusTone, formatDate, publicationStatusTone, riskTone } from "@/lib/format";
+import type { Approval, AuditLog, KnowledgePublication } from "@/types";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -56,6 +59,10 @@ export default function ApprovalDetailPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  const [publication, setPublication] = useState<KnowledgePublication | null>(null);
+  const [pubLoading, setPubLoading] = useState(false);
+  const [pubError, setPubError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!approvalId) return;
     let cancelled = false;
@@ -78,6 +85,21 @@ export default function ApprovalDetailPage() {
       cancelled = true;
     };
   }, [approvalId, reloadKey]);
+
+  useEffect(() => {
+    if (!approvalId || !approval || approval.approval_type !== "KNOWLEDGE_APPROVAL") return;
+    let cancelled = false;
+    getKnowledgePublicationByApproval(approvalId)
+      .then((p) => {
+        if (!cancelled) setPublication(p);
+      })
+      .catch(() => {
+        if (!cancelled) setPublication(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [approvalId, approval]);
 
   if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
   if (error)
@@ -105,6 +127,33 @@ export default function ApprovalDetailPage() {
       setActionError(err instanceof Error ? err.message : String(err));
     } finally {
       setActionLoading(false);
+    }
+  }
+
+  async function handlePublish() {
+    setPubLoading(true);
+    setPubError(null);
+    try {
+      const pub = await createKnowledgePublication({ approval_id: approvalId, actor_type: "human" });
+      setPublication(pub);
+    } catch (err) {
+      setPubError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPubLoading(false);
+    }
+  }
+
+  async function handleRetry() {
+    if (!publication) return;
+    setPubLoading(true);
+    setPubError(null);
+    try {
+      const pub = await retryKnowledgePublication(publication.id, { actor_type: "human" });
+      setPublication(pub);
+    } catch (err) {
+      setPubError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setPubLoading(false);
     }
   }
 
@@ -198,6 +247,63 @@ export default function ApprovalDetailPage() {
           </dl>
         )}
       </Section>
+
+      {approval.approval_type === "KNOWLEDGE_APPROVAL" && (
+        <Section title={t("knowledge.publication")}>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3">
+            <InfoItem label={t("knowledge.targetScope")} value={(approval.payload?.target_scope_code as string) ?? "—"} />
+            <InfoItem label={t("knowledge.caseType")} value={(approval.payload?.operation_type as string) ?? "—"} />
+          </div>
+          {approval.payload?.new_content ? (
+            <div className="mt-4">
+              <div className="text-xs uppercase text-slate-400">{t("knowledge.proposedChange")}</div>
+              <p className="mt-1 text-sm text-slate-600">{String(approval.payload.new_content)}</p>
+            </div>
+          ) : null}
+
+          <div className="mt-4 border-t border-slate-100 pt-4">
+            {!publication ? (
+              <div>
+                <p className="text-sm text-slate-500">{t("knowledge.noPublication")}</p>
+                <button
+                  onClick={handlePublish}
+                  disabled={pubLoading || approval.status !== "APPROVED"}
+                  className="mt-2 rounded-md bg-secondary px-4 py-2 text-sm font-medium text-white transition hover:bg-secondary/90 disabled:opacity-40"
+                >
+                  {pubLoading ? t("common.saving") : t("knowledge.publish")}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs uppercase text-slate-400">{t("knowledge.publicationStatus")}</span>
+                  <Badge tone={publicationStatusTone(publication.status)}>
+                    {t(`publicationStatus.${publication.status}`)}
+                  </Badge>
+                  <span className="font-mono text-xs text-slate-400">{publication.publication_number}</span>
+                </div>
+                <InfoItem label={t("knowledge.externalOperationId")} value={publication.external_operation_id ?? "—"} />
+                {publication.error_message && (
+                  <div>
+                    <div className="text-xs uppercase text-slate-400">{t("knowledge.errorInfo")}</div>
+                    <div className="mt-0.5 text-sm text-red-600">{publication.error_message}</div>
+                  </div>
+                )}
+                {publication.status === "FAILED" && (
+                  <button
+                    onClick={handleRetry}
+                    disabled={pubLoading}
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-50"
+                  >
+                    {pubLoading ? t("common.saving") : t("knowledge.retry")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          {pubError && <div className="mt-2 text-sm text-red-600">{pubError}</div>}
+        </Section>
+      )}
 
       <Section title={t("approvalDetail.decisionHistory")}>
         <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3">

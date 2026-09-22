@@ -94,3 +94,46 @@ class ApprovalEvent(str, Enum):
     APPROVAL_MORE_INFO = "APPROVAL_MORE_INFO"
     GOVERNANCE_VIOLATION = "GOVERNANCE_VIOLATION"
 
+
+class WeKnoraMode(str, Enum):
+    """How the CUCO workbench talks to WeKnora."""
+    MOCK = "MOCK"
+    LOCAL = "LOCAL"
+    REMOTE = "REMOTE"
+    DISABLED = "DISABLED"
+
+
+class KnowledgeStatus(str, Enum):
+    """Unified knowledge lifecycle status mapped from WeKnora metadata."""
+    DRAFT = "DRAFT"
+    UNDER_REVIEW = "UNDER_REVIEW"
+    APPROVED = "APPROVED"
+    SUPERSEDED = "SUPERSEDED"
+    ARCHIVED = "ARCHIVED"
+    UNKNOWN = "UNKNOWN"
+
+
+class KnowledgeQueryStatus(str, Enum):
+    """Outcome of a knowledge search (mirrors the spec's safe-degradation states)."""
+    SUCCESS = "SUCCESS"
+    NO_RELIABLE_KNOWLEDGE = "NO_RELIABLE_KNOWLEDGE"
+    KNOWLEDGE_CONFLICT = "KNOWLEDGE_CONFLICT"
+    KNOWLEDGE_SERVICE_UNAVAILABLE = "KNOWLEDGE_SERVICE_UNAVAILABLE"
+    ACCESS_DENIED = "ACCESS_DENIED"
+    ERROR = "ERROR"
+
+
+class KnowledgeOperationType(str, Enum):
+    """The controlled write operation a publication performs in WeKnora."""
+    CREATE_DRAFT = "CREATE_DRAFT"
+    PUBLISH = "PUBLISH"
+
+
+class KnowledgePublicationStatus(str, Enum):
+    """Publication lifecycle — kept separate from Approval status by design."""
+    PENDING = "PENDING"
+    IN_PROGRESS = "IN_PROGRESS"
+    PUBLISHED = "PUBLISHED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+

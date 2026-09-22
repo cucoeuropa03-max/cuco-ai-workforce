@@ -9,7 +9,9 @@ from app.api.endpoints import (
     dashboard,
     employees,
     health,
+    integrations_weknora,
     knowledge,
+    knowledge_admin,
     learning,
     settings,
     tasks,
@@ -21,7 +23,6 @@ api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(employees.router)
-api_router.include_router(knowledge.router)
 api_router.include_router(learning.router)
 api_router.include_router(settings.router)
 
@@ -34,4 +35,8 @@ api_v1.include_router(audit.router)
 api_v1.include_router(agents.router)
 # Phase 3: Approval Center.
 api_v1.include_router(approvals.router)
+# Phase 4: WeKnora Knowledge Integration.
+api_v1.include_router(knowledge.router)
+api_v1.include_router(knowledge_admin.router)
+api_v1.include_router(integrations_weknora.router)
 api_router.include_router(api_v1)

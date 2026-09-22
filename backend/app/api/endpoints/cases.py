@@ -12,8 +12,10 @@ from app.schemas.case import (
     CaseRead,
     CaseUpdate,
 )
+from app.schemas.knowledge import CaseKnowledgeResponse
 from app.services.audit import AuditService
 from app.services.case import CaseService
+from app.services.knowledge_service import KnowledgeService
 
 router = APIRouter(prefix="/cases", tags=["cases"])
 
@@ -79,3 +81,8 @@ def case_audit(case_id: int, db: Session = Depends(get_db)) -> list[AuditRead]:
         db, entity_type="case", entity_id=case_id, skip=0, limit=500
     )
     return items
+
+
+@router.get("/{case_id}/knowledge", response_model=CaseKnowledgeResponse)
+def case_knowledge(case_id: int, db: Session = Depends(get_db)) -> CaseKnowledgeResponse:
+    return KnowledgeService().case_knowledge(db, case_id)

@@ -1,0 +1,148 @@
+# WeKnora knowledge collections — the local→external mapping for the CUCO
+# knowledge domains. This is the ONLY place that maps a logical scope code to a
+# WeKnora workspace / knowledge base. Real external ids are NEVER fabricated:
+# every placeholder below must be replaced during LOCAL/REMOTE configuration.
+#
+# Agents are referenced by employee_code:
+#   AGT-COO  (AI COO), AGT-RET (Return), AGT-RFD (Refund), AGT-DSP (Dispute)
+
+collections:
+  - local_scope_code: CUCO-SOP
+    display_name: "CUCO Standard Operating Procedures"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET, AGT-RFD, AGT-DSP]
+    allowed_case_types: [RETURN, REFUND, DISPUTE, KNOWLEDGE, OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Core CUCO operating procedures shared across all business functions."
+
+  - local_scope_code: CUCO-MIRAVIA-RULES
+    display_name: "Miravia Marketplace Rules"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET, AGT-RFD, AGT-DSP]
+    allowed_case_types: [RETURN, REFUND, DISPUTE, OTHER]
+    allowed_platforms: [Miravia]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Miravia platform rules (returns, refunds, disputes) that bind CUCO."
+
+  - local_scope_code: CUCO-ALIEXPRESS-RULES
+    display_name: "AliExpress Marketplace Rules"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET, AGT-RFD, AGT-DSP]
+    allowed_case_types: [RETURN, REFUND, DISPUTE, OTHER]
+    allowed_platforms: [AliExpress]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "AliExpress platform rules (returns, refunds, disputes) that bind CUCO."
+
+  - local_scope_code: CUCO-RETURNS
+    display_name: "Returns Knowledge"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET]
+    allowed_case_types: [RETURN]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Return-handling SOP, evidence checklists and eligibility rules."
+
+  - local_scope_code: CUCO-REFUNDS
+    display_name: "Refunds Knowledge"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RFD]
+    allowed_case_types: [REFUND]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Refund SOP and partial/full refund approval rules."
+
+  - local_scope_code: CUCO-DISPUTES
+    display_name: "Disputes Knowledge"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-DSP]
+    allowed_case_types: [DISPUTE]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Dispute handling, chargeback evidence and escalation strategy."
+
+  - local_scope_code: CUCO-APPROVAL-POLICIES
+    display_name: "Approval Policies"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RFD]
+    allowed_case_types: [REFUND, KNOWLEDGE, OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Approval thresholds and the Knowledge Approval governance policy."
+
+  - local_scope_code: CUCO-RISK-POLICIES
+    display_name: "Risk Policies"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-DSP]
+    allowed_case_types: [DISPUTE, REFUND, OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: false
+    requires_approval: true
+    description: "Risk rules including high-value product and fraud indicators."
+
+  - local_scope_code: CUCO-APPROVED-CASES
+    display_name: "Approved Cases"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET, AGT-RFD, AGT-DSP]
+    allowed_case_types: [RETURN, REFUND, DISPUTE]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Human-approved, anonymized case outcomes published as precedent."
+
+  - local_scope_code: CUCO-LESSONS
+    display_name: "Lessons Learned"
+    external_workspace_id: REQUIRES_CONFIGURATION
+    external_knowledge_base_id: REQUIRES_CONFIGURATION
+    allowed_agents: [AGT-COO, AGT-RET, AGT-RFD, AGT-DSP]
+    allowed_case_types: [RETURN, REFUND, DISPUTE, OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Approved lessons distilled from resolved cases."

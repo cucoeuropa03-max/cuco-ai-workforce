@@ -7,17 +7,18 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listAgents, listApprovals, listTasks, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, getCaseKnowledge, listAgents, listApprovals, listTasks, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   approvalStatusTone,
   caseStatusTone,
   formatDate,
+  knowledgeStatusTone,
   priorityTone,
   riskTone,
   taskStatusTone,
 } from "@/lib/format";
-import type { Approval, AuditLog, Case, CaseCreateInput, Employee, Task } from "@/types";
+import type { Approval, AuditLog, Case, CaseCreateInput, CaseKnowledgeResponse, Employee, Task } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -57,6 +58,7 @@ export default function CaseDetailPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
+  const [knowledge, setKnowledge] = useState<CaseKnowledgeResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [agents, setAgents] = useState<Employee[]>([]);
@@ -80,13 +82,15 @@ export default function CaseDetailPage() {
       getCaseAudit(caseId),
       listTasks({ case_id: caseId, limit: 200 }),
       listApprovals({ case_id: caseId, limit: 200 }),
+      getCaseKnowledge(caseId),
     ])
-      .then(([c, a, tk, ap]) => {
+      .then(([c, a, tk, ap, kn]) => {
         if (!cancelled) {
           setCaseData(c);
           setAudit(a);
           setTasks(tk.items);
           setApprovals(ap.items);
+          setKnowledge(kn);
           setNextStatus(CASE_TRANSITIONS[c.status][0] ?? "");
           setError(null);
         }
@@ -439,6 +443,63 @@ export default function CaseDetailPage() {
                   <td className="py-2 font-mono text-xs text-slate-500" title={compactJson(entry.after_data)}>
                     {compactJson(entry.after_data)}
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={t("knowledge.references")}>
+        {!knowledge || knowledge.references.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("knowledge.noResults")}</p>
+        ) : (
+          <div className="space-y-3">
+            {knowledge.references.map((ref) => (
+              <div key={ref.id} className="rounded-md border border-slate-100 p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium text-slate-700">{ref.title}</span>
+                  <Badge tone={knowledgeStatusTone(ref.knowledge_status)}>
+                    {t(`knowledgeStatus.${ref.knowledge_status}`)}
+                  </Badge>
+                </div>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <span className="font-mono text-secondary">{ref.scope_code ?? "—"}</span>
+                  <span>{t("knowledge.version")}: {ref.knowledge_version ?? "—"}</span>
+                  <span>{t("knowledge.score")}: {ref.relevance_score.toFixed(3)}</span>
+                  <span>{formatDate(ref.retrieved_at)}</span>
+                </div>
+                {ref.quoted_text && <p className="mt-2 text-sm text-slate-600">{ref.quoted_text}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      <Section title={t("knowledge.queryHistory")}>
+        {!knowledge || knowledge.queries.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("knowledge.noResults")}</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="py-2 pr-4">{t("knowledge.search")}</th>
+                <th className="py-2 pr-4">{t("knowledge.status")}</th>
+                <th className="py-2 pr-4">{t("knowledge.appliedScopes")}</th>
+                <th className="py-2">{t("knowledge.score")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {knowledge.queries.map((q) => (
+                <tr key={q.id}>
+                  <td className="py-2 pr-4 text-slate-700">{q.search_text}</td>
+                  <td className="py-2 pr-4">
+                    <Badge tone="gray">{t(`knowledgeQueryStatus.${q.status}`)}</Badge>
+                  </td>
+                  <td className="py-2 pr-4 font-mono text-xs text-slate-500">
+                    {(q.applied_scopes ?? []).join(", ") || "—"}
+                  </td>
+                  <td className="py-2 text-slate-500">{q.result_count}</td>
                 </tr>
               ))}
             </tbody>
