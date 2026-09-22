@@ -63,6 +63,23 @@ export const AGENT_MODES = [
   "HUMAN_CONTROLLED",
 ] as const;
 
+export const APPROVAL_TYPES = [
+  "RETURN_APPROVAL",
+  "REFUND_APPROVAL",
+  "DISPUTE_APPROVAL",
+  "KNOWLEDGE_APPROVAL",
+] as const;
+
+export const APPROVAL_STATUSES = [
+  "PENDING",
+  "UNDER_REVIEW",
+  "APPROVED",
+  "REJECTED",
+  "NEED_INFORMATION",
+  "EXPIRED",
+  "CANCELLED",
+] as const;
+
 /** Allowed next statuses for a case (mirrors the backend state machine). */
 export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],

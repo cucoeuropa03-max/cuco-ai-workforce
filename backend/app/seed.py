@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 import app.models  # noqa: F401  (register models)
 from app.database.session import SessionLocal
 from app.models.agent_timeline import AgentTimeline
+from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.case import Case
 from app.models.employee import Employee
@@ -23,6 +24,9 @@ from app.models.enums import (
     AgentEventType,
     AgentMode,
     AgentStatus,
+    ApprovalEvent,
+    ApprovalStatus,
+    ApprovalType,
     CasePriority,
     CaseStatus,
     CaseType,
@@ -292,6 +296,143 @@ def _seed_audit(db: Session, cases: list[Case], now: datetime) -> None:
             ))
 
 
+_APPROVAL_STATUSES = [
+    ApprovalStatus.PENDING,
+    ApprovalStatus.APPROVED,
+    ApprovalStatus.REJECTED,
+    ApprovalStatus.NEED_INFORMATION,
+]
+
+
+def _approval_status(i: int) -> ApprovalStatus:
+    return _APPROVAL_STATUSES[i % len(_APPROVAL_STATUSES)]
+
+
+def _approval_decision(status: ApprovalStatus) -> str | None:
+    return None if status == ApprovalStatus.PENDING else status.value
+
+
+def _seed_approvals(db: Session, now: datetime) -> None:
+    if db.scalar(select(func.count()).select_from(Approval)) > 0:
+        return
+    cases = list(db.scalars(select(Case).order_by(Case.id)))
+
+    specs: list[dict] = []
+    for i in range(5):
+        specs.append({
+            "approval_type": ApprovalType.RETURN_APPROVAL,
+            "title": f"Return approval #{i + 1}",
+            "amount": None,
+            "payload": {
+                "platform": "Miravia" if i % 2 == 0 else "AliExpress",
+                "order_reference": f"R-{1000 + i}",
+                "sku": f"SKU-{i}",
+                "reason": "Damaged packaging",
+                "evidence": ["photo1.jpg", "photo2.jpg"],
+                "ai_recommendation": "Approve return",
+            },
+        })
+    refund_amounts = [15.0, 45.0, 120.0, 350.0, 25.0]
+    for i in range(5):
+        specs.append({
+            "approval_type": ApprovalType.REFUND_APPROVAL,
+            "title": f"Refund approval #{i + 1}",
+            "amount": refund_amounts[i],
+            "payload": {
+                "platform": "Miravia",
+                "order_reference": f"RF-{2000 + i}",
+                "refund_type": "full",
+                "refund_amount": refund_amounts[i],
+                "currency": "EUR",
+                "risk_level": _risk(i + 5).value,
+                "ai_recommendation": "Approve refund",
+            },
+        })
+    dispute_reasons = ["Chargeback", "Miravia Dispute", "Legal Threat"]
+    for i in range(3):
+        specs.append({
+            "approval_type": ApprovalType.DISPUTE_APPROVAL,
+            "title": f"Dispute approval #{i + 1}",
+            "amount": None,
+            "payload": {
+                "platform": "Miravia",
+                "case_reference": f"D-{3000 + i}",
+                "deadline": "2026-10-15",
+                "evidence_package": ["evidence1.pdf"],
+                "risk_level": RiskLevel.L5.value,
+                "ai_recommendation": f"Escalate: {dispute_reasons[i]}",
+            },
+        })
+    for i in range(2):
+        specs.append({
+            "approval_type": ApprovalType.KNOWLEDGE_APPROVAL,
+            "title": f"Knowledge approval #{i + 1}",
+            "amount": None,
+            "payload": {
+                "lesson_reference": f"LESSON-{i + 1}",
+                "affected_knowledge": "Returns policy",
+                "change_summary": "Updated return window to 30 days",
+                "risk_level": _risk(i + 13).value,
+            },
+        })
+
+    approvals: list[Approval] = []
+    for idx, spec in enumerate(specs):
+        status = _approval_status(idx)
+        approval = Approval(
+            approval_number=f"TMP-APR-{idx}",
+            approval_type=spec["approval_type"],
+            title=spec["title"],
+            summary=f"Demo approval #{idx + 1}",
+            description="Seeded demo approval.",
+            case_id=cases[idx % len(cases)].id if cases else None,
+            created_by="human-1",
+            created_by_agent=f"agent-{idx % 4 + 1}",
+            assigned_reviewer="human-reviewer",
+            status=status,
+            risk_level=RiskLevel.L5 if spec["approval_type"] == ApprovalType.DISPUTE_APPROVAL else _risk(idx),
+            priority=_priority(idx),
+            amount=spec["amount"],
+            currency="EUR",
+            decision=_approval_decision(status),
+            requested_at=now - timedelta(days=idx),
+            approved_at=now - timedelta(days=idx - 1) if status == ApprovalStatus.APPROVED else None,
+            rejected_at=now - timedelta(days=idx - 1) if status == ApprovalStatus.REJECTED else None,
+            expires_at=now + timedelta(days=3) if status == ApprovalStatus.PENDING else None,
+            payload=spec["payload"],
+        )
+        db.add(approval)
+        approvals.append(approval)
+
+    db.flush()
+    for approval in approvals:
+        approval.approval_number = f"APR-{now.year}-{approval.id:04d}"
+
+    decision_events = {
+        ApprovalStatus.APPROVED: ApprovalEvent.APPROVAL_APPROVED.value,
+        ApprovalStatus.REJECTED: ApprovalEvent.APPROVAL_REJECTED.value,
+        ApprovalStatus.NEED_INFORMATION: ApprovalEvent.APPROVAL_MORE_INFO.value,
+    }
+    for idx, approval in enumerate(approvals):
+        db.add(AuditLog(
+            entity_type="approval", entity_id=approval.id,
+            action=ApprovalEvent.APPROVAL_CREATED.value,
+            before_data=None, after_data={"status": "PENDING"},
+            performed_by="human-1", request_id=f"seed-apr-{idx}-0",
+            timestamp=approval.requested_at,
+        ))
+        event = decision_events.get(approval.status)
+        if event:
+            db.add(AuditLog(
+                entity_type="approval", entity_id=approval.id,
+                action=event,
+                before_data={"status": "PENDING"},
+                after_data={"status": approval.status.value},
+                performed_by="human-reviewer", request_id=f"seed-apr-{idx}-1",
+                timestamp=now - timedelta(days=idx - 1),
+            ))
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -308,9 +449,10 @@ def seed() -> None:
             _seed_audit(db, cases, now)
 
         _seed_agent_timeline(db, agents, cases, now)
+        _seed_approvals(db, now)
         db.commit()
 
-    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs and timeline.")
+    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline and approvals.")
 
 
 if __name__ == "__main__":

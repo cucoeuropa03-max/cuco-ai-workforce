@@ -169,3 +169,74 @@ export interface TaskCreateInput {
   owner?: string | null;
   assigned_to?: string | null;
 }
+
+export type ApprovalType =
+  | "RETURN_APPROVAL"
+  | "REFUND_APPROVAL"
+  | "DISPUTE_APPROVAL"
+  | "KNOWLEDGE_APPROVAL";
+
+export type ApprovalStatus =
+  | "PENDING"
+  | "UNDER_REVIEW"
+  | "APPROVED"
+  | "REJECTED"
+  | "NEED_INFORMATION"
+  | "EXPIRED"
+  | "CANCELLED";
+
+export interface Approval {
+  id: number;
+  approval_number: string;
+  approval_type: ApprovalType;
+  title: string;
+  summary: string | null;
+  description: string | null;
+  case_id: number | null;
+  created_by: string | null;
+  created_by_agent: string | null;
+  assigned_reviewer: string | null;
+  status: ApprovalStatus;
+  risk_level: RiskLevel;
+  priority: CasePriority;
+  amount: number | null;
+  currency: string;
+  decision: string | null;
+  decision_comment: string | null;
+  requested_at: string;
+  approved_at: string | null;
+  rejected_at: string | null;
+  expires_at: string | null;
+  payload: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface ApprovalListResponse {
+  items: Approval[];
+  total: number;
+}
+
+export interface ApprovalCreateInput {
+  approval_type: ApprovalType;
+  title: string;
+  summary?: string | null;
+  description?: string | null;
+  case_id?: number | null;
+  created_by?: string | null;
+  created_by_agent?: string | null;
+  assigned_reviewer?: string | null;
+  risk_level?: RiskLevel;
+  priority?: CasePriority;
+  amount?: number | null;
+  currency?: string;
+  expires_at?: string | null;
+  payload?: Record<string, unknown>;
+}
+
+export interface ApprovalDecisionInput {
+  actor_type?: string;
+  comment?: string | null;
+  reviewer?: string | null;
+}

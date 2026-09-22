@@ -1,0 +1,6 @@
+{
+  "low_value": 20,
+  "medium_value": 50,
+  "high_value": 100,
+  "critical_value": 300
+}

@@ -1,6 +1,10 @@
 import type {
   AgentCapabilities,
   AgentTimeline,
+  Approval,
+  ApprovalCreateInput,
+  ApprovalDecisionInput,
+  ApprovalListResponse,
   AuditListResponse,
   AuditLog,
   Case,
@@ -132,4 +136,27 @@ export function getAgentTimeline(id: number) {
 }
 export function getAgentKpis(id: number) {
   return api.get<KpiDefinition[]>(`/api/v1/agents/${id}/kpis`);
+}
+
+// ---- Approvals ----
+export function listApprovals(params?: Record<string, QueryValue>) {
+  return api.get<ApprovalListResponse>(`/api/v1/approvals${buildQuery(params)}`);
+}
+export function getApproval(id: number) {
+  return api.get<Approval>(`/api/v1/approvals/${id}`);
+}
+export function createApproval(body: ApprovalCreateInput) {
+  return api.post<Approval>("/api/v1/approvals", body);
+}
+export function approveApproval(id: number, body: ApprovalDecisionInput) {
+  return api.post<Approval>(`/api/v1/approvals/${id}/approve`, body);
+}
+export function rejectApproval(id: number, body: ApprovalDecisionInput) {
+  return api.post<Approval>(`/api/v1/approvals/${id}/reject`, body);
+}
+export function needInfoApproval(id: number, body: ApprovalDecisionInput) {
+  return api.post<Approval>(`/api/v1/approvals/${id}/need-info`, body);
+}
+export function getApprovalHistory(id: number) {
+  return api.get<AuditLog[]>(`/api/v1/approvals/${id}/history`);
 }

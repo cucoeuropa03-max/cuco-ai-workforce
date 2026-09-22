@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import PageHeader from "@/components/common/PageHeader";
 import StatCard from "@/components/common/StatCard";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { listAgents, listAudit, listCases, listTasks } from "@/lib/api";
+import { listAgents, listApprovals, listAudit, listCases, listTasks } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import type { AuditLog, Case, Employee, Task } from "@/types";
+import type { Approval, AuditLog, Case, Employee, Task } from "@/types";
 
 export default function DashboardPage() {
   const { t } = useI18n();
@@ -14,6 +14,7 @@ export default function DashboardPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activities, setActivities] = useState<AuditLog[]>([]);
   const [agents, setAgents] = useState<Employee[]>([]);
+  const [approvals, setApprovals] = useState<Approval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,13 +26,15 @@ export default function DashboardPage() {
       listTasks({ limit: 500 }),
       listAudit({ limit: 10 }),
       listAgents({ limit: 200 }),
+      listApprovals({ limit: 200 }),
     ])
-      .then(([caseRes, taskRes, auditRes, agentRes]) => {
+      .then(([caseRes, taskRes, auditRes, agentRes, approvalRes]) => {
         if (!cancelled) {
           setCases(caseRes.items);
           setTasks(taskRes.items);
           setActivities(auditRes.items);
           setAgents(agentRes.items);
+          setApprovals(approvalRes.items);
           setError(null);
         }
       })
@@ -55,6 +58,10 @@ export default function DashboardPage() {
   const activeAgents = agents.filter((a) => a.status === "ACTIVE").length;
   const pausedAgents = agents.filter((a) => a.status === "PAUSED").length;
   const trainingAgents = agents.filter((a) => a.status === "TRAINING").length;
+  const pendingApprovals = approvals.filter((a) => a.status === "PENDING").length;
+  const criticalApprovals = approvals.filter((a) => a.risk_level === "L4" || a.risk_level === "L5").length;
+  const expiredApprovals = approvals.filter((a) => a.status === "EXPIRED").length;
+  const l5Approvals = approvals.filter((a) => a.risk_level === "L5").length;
 
   return (
     <div>
@@ -87,6 +94,16 @@ export default function DashboardPage() {
             <StatCard label={t("dashboard.activeAgents")} value={activeAgents} tone="success" />
             <StatCard label={t("dashboard.pausedAgents")} value={pausedAgents} tone="warning" />
             <StatCard label={t("dashboard.trainingAgents")} value={trainingAgents} tone="secondary" />
+          </div>
+
+          <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">
+            {t("dashboard.approvals")}
+          </h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <StatCard label={t("dashboard.pendingApprovals")} value={pendingApprovals} tone="warning" />
+            <StatCard label={t("dashboard.criticalApprovals")} value={criticalApprovals} tone="danger" />
+            <StatCard label={t("dashboard.expiredApprovals")} value={expiredApprovals} tone="secondary" />
+            <StatCard label={t("dashboard.l5Approvals")} value={l5Approvals} tone="danger" />
           </div>
 
           <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">

@@ -4,11 +4,10 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 2 — AI Organization Layer.** The system now has a
-> Case → Task → Audit Log workflow and an AI-employee organization (agents,
-> permissions, assignment rules) exposed under `/api/v1/*`. No AI reasoning
-> engines or third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
-> governance rules.
+> **Current status: Phase 3 — Approval Center & Governance Engine.** The system
+> has a Case → Task → Audit Log workflow, an AI-employee organization, and an
+> approval/governance layer under `/api/v1/*`. No AI reasoning engines or
+> third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for governance rules.
 
 ---
 
@@ -93,6 +92,26 @@ The org layer is the "HR system for AI employees" — no AI reasoning yet:
 API: `GET /api/v1/agents`, `GET /api/v1/agents/{id}`,
 `GET /api/v1/agents/{id}/permissions|capabilities|timeline|kpis`,
 `PUT /api/v1/agents/{id}/status`.
+
+## Approval Center (Phase 3)
+
+The governance layer — every critical business action must pass through an
+approval:
+
+- **Approvals** — return / refund / dispute / knowledge approvals with a
+  workflow (`PENDING → UNDER_REVIEW → APPROVED / REJECTED / NEED_INFORMATION`),
+  auto-expiration, risk (L1–L5) and monetary thresholds.
+- **Governance (RULE-0001)** — AI agents can never approve/execute critical
+  actions (refunds, compensation, replacements, disputes, order/inventory
+  changes, payments); attempts raise `GovernanceViolationException` (HTTP 403)
+  and are audited.
+- **Engines** — payload validation, risk (high-value product → L4, dispute
+  escalation → L5), thresholds, governance and expiration, all configurable
+  via `backend/app/config/*.json`.
+
+API: `POST/GET /api/v1/approvals`, `GET /api/v1/approvals/{id}`,
+`POST /api/v1/approvals/{id}/approve|reject|need-info`,
+`GET /api/v1/approvals/{id}/history`.
 
 ## Folders
 

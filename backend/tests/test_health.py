@@ -2,7 +2,6 @@
 PLACEHOLDER_PATHS = [
     "/dashboard",
     "/employees",
-    "/approvals",
     "/knowledge",
     "/learning",
     "/settings",

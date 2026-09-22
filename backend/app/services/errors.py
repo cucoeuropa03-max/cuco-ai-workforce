@@ -13,3 +13,17 @@ class InvalidTransitionError(Exception):
         self.current = current
         self.target = target
         super().__init__(f"Invalid transition: {current} -> {target}")
+
+
+class GovernanceViolationException(Exception):
+    """Raised when an AI agent attempts a forbidden business action (RULE-0001)."""
+
+    def __init__(self, action: str) -> None:
+        self.action = action
+        super().__init__(
+            f"Governance violation: AI agents may never perform '{action}'"
+        )
+
+
+class ApprovalPayloadError(Exception):
+    """Raised when an approval payload is missing required fields."""

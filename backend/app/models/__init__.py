@@ -4,6 +4,7 @@ Importing this package registers every model on ``Base.metadata`` so that
 Alembic autogenerate and ``Base.metadata.create_all`` see the full schema.
 """
 from app.models.agent_timeline import AgentTimeline
+from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.case import Case
 from app.models.employee import Employee
@@ -11,6 +12,9 @@ from app.models.enums import (
     AgentEventType,
     AgentMode,
     AgentStatus,
+    ApprovalEvent,
+    ApprovalStatus,
+    ApprovalType,
     CasePriority,
     CaseStatus,
     CaseType,
@@ -29,6 +33,7 @@ __all__ = [
     "Permission",
     "KpiDefinition",
     "AgentTimeline",
+    "Approval",
     "CaseStatus",
     "CasePriority",
     "RiskLevel",
@@ -37,4 +42,7 @@ __all__ = [
     "AgentStatus",
     "AgentMode",
     "AgentEventType",
+    "ApprovalType",
+    "ApprovalStatus",
+    "ApprovalEvent",
 ]

@@ -7,16 +7,17 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listTasks, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, listApprovals, listTasks, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
+  approvalStatusTone,
   caseStatusTone,
   formatDate,
   priorityTone,
   riskTone,
   taskStatusTone,
 } from "@/lib/format";
-import type { AuditLog, Case, CaseCreateInput, Task } from "@/types";
+import type { Approval, AuditLog, Case, CaseCreateInput, Task } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -55,6 +56,7 @@ export default function CaseDetailPage() {
   const [caseData, setCaseData] = useState<Case | null>(null);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [audit, setAudit] = useState<AuditLog[]>([]);
+  const [approvals, setApprovals] = useState<Approval[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -76,12 +78,14 @@ export default function CaseDetailPage() {
       getCase(caseId),
       getCaseAudit(caseId),
       listTasks({ case_id: caseId, limit: 200 }),
+      listApprovals({ case_id: caseId, limit: 200 }),
     ])
-      .then(([c, a, tk]) => {
+      .then(([c, a, tk, ap]) => {
         if (!cancelled) {
           setCaseData(c);
           setAudit(a);
           setTasks(tk.items);
+          setApprovals(ap.items);
           setNextStatus(CASE_TRANSITIONS[c.status][0] ?? "");
           setError(null);
         }
@@ -353,6 +357,41 @@ export default function CaseDetailPage() {
                     >
                       {t("tasks.complete")}
                     </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Section>
+
+      <Section title={t("caseDetail.approvals")}>
+        {approvals.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("caseDetail.noApprovals")}</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="py-2 pr-4">{t("approvals.columns.number")}</th>
+                <th className="py-2 pr-4">{t("approvals.columns.type")}</th>
+                <th className="py-2 pr-4">{t("approvals.columns.status")}</th>
+                <th className="py-2">{t("approvals.columns.risk")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {approvals.map((ap) => (
+                <tr key={ap.id}>
+                  <td className="py-2 pr-4 font-mono text-xs">
+                    <Link href={`/approvals/${ap.id}`} className="text-secondary hover:underline">
+                      {ap.approval_number}
+                    </Link>
+                  </td>
+                  <td className="py-2 pr-4 text-slate-700">{t(`approvalType.${ap.approval_type}`)}</td>
+                  <td className="py-2 pr-4">
+                    <Badge tone={approvalStatusTone(ap.status)}>{t(`approvalStatus.${ap.status}`)}</Badge>
+                  </td>
+                  <td className="py-2">
+                    <Badge tone={riskTone(ap.risk_level)}>{ap.risk_level}</Badge>
                   </td>
                 </tr>
               ))}

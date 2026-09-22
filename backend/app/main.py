@@ -13,7 +13,12 @@ from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
-from app.services.errors import InvalidTransitionError, NotFoundError
+from app.services.errors import (
+    ApprovalPayloadError,
+    GovernanceViolationException,
+    InvalidTransitionError,
+    NotFoundError,
+)
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -45,6 +50,20 @@ async def not_found_handler(_request: Request, exc: NotFoundError) -> JSONRespon
 @app.exception_handler(InvalidTransitionError)
 async def invalid_transition_handler(
     _request: Request, exc: InvalidTransitionError
+) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(GovernanceViolationException)
+async def governance_violation_handler(
+    _request: Request, exc: GovernanceViolationException
+) -> JSONResponse:
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
+
+
+@app.exception_handler(ApprovalPayloadError)
+async def approval_payload_error_handler(
+    _request: Request, exc: ApprovalPayloadError
 ) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc)})
 
