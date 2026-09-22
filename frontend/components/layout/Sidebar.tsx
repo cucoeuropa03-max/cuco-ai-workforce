@@ -2,26 +2,28 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: "▦" },
-  { href: "/employees", label: "AI Employees", icon: "◉" },
-  { href: "/cases", label: "Cases", icon: "▤" },
-  { href: "/approvals", label: "Approvals", icon: "✓" },
-  { href: "/tasks", label: "Tasks", icon: "☑" },
-  { href: "/knowledge", label: "Knowledge", icon: "◈" },
-  { href: "/learning", label: "Learning", icon: "✎" },
-  { href: "/settings", label: "Settings", icon: "⚙" },
+  { href: "/dashboard", key: "dashboard", icon: "▦" },
+  { href: "/employees", key: "employees", icon: "◉" },
+  { href: "/cases", key: "cases", icon: "▤" },
+  { href: "/approvals", key: "approvals", icon: "✓" },
+  { href: "/tasks", key: "tasks", icon: "☑" },
+  { href: "/knowledge", key: "knowledge", icon: "◈" },
+  { href: "/learning", key: "learning", icon: "✎" },
+  { href: "/settings", key: "settings", icon: "⚙" },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { t } = useI18n();
 
   return (
     <aside className="flex w-60 shrink-0 flex-col bg-primary text-white">
       <div className="flex h-16 items-center gap-2 border-b border-white/10 px-4 text-sm font-semibold">
         <span className="text-lg text-secondary">◆</span>
-        <span>CUCO AI Workforce</span>
+        <span>{t("common.appName")}</span>
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto py-3">
@@ -39,14 +41,14 @@ export default function Sidebar() {
               }`}
             >
               <span className="w-5 text-center">{item.icon}</span>
-              {item.label}
+              {t(`nav.${item.key}`)}
             </Link>
           );
         })}
       </nav>
 
       <div className="border-t border-white/10 px-4 py-3 text-xs text-white/50">
-        Phase 0 · Foundation
+        {t("common.phaseFooter")}
       </div>
     </aside>
   );

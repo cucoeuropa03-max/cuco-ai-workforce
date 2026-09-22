@@ -1,10 +1,12 @@
 import PageHeader from "@/components/common/PageHeader";
+import { getTranslations } from "@/lib/i18n/server";
 
-export default function EmployeesPage() {
+export default async function EmployeesPage() {
+  const t = await getTranslations();
   return (
     <PageHeader
-      title="AI Employees"
-      description="Phase 0 — employee management arrives in a later phase."
+      title={t("pages.employees.title")}
+      description={t("pages.employees.description")}
     />
   );
 }

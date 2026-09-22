@@ -1,10 +1,12 @@
 import PageHeader from "@/components/common/PageHeader";
+import { getTranslations } from "@/lib/i18n/server";
 
-export default function ApprovalsPage() {
+export default async function ApprovalsPage() {
+  const t = await getTranslations();
   return (
     <PageHeader
-      title="Approvals"
-      description="Phase 0 — approval workflows arrive in a later phase."
+      title={t("pages.approvals.title")}
+      description={t("pages.approvals.description")}
     />
   );
 }

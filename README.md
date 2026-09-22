@@ -43,6 +43,17 @@ See [docs/architecture.md](docs/architecture.md) for details.
 | Backend  | Python 3.12 · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | Database | SQLite (PostgreSQL-ready)                           |
 
+## Languages
+
+The UI is trilingual — **中文 (zh) · Español (es) · English (en)**:
+
+- **Default:** Chinese (`zh`), falling back to the browser's `Accept-Language`
+  for first-time visitors.
+- **Switching:** the language selector in the top bar persists the choice in a
+  `locale` cookie.
+- Translation strings live in [`frontend/messages/`](frontend/messages/) and are
+  wired through [`frontend/lib/i18n/`](frontend/lib/i18n/).
+
 ## Folders
 
 ```

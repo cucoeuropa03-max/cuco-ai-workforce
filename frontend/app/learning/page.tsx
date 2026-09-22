@@ -1,10 +1,12 @@
 import PageHeader from "@/components/common/PageHeader";
+import { getTranslations } from "@/lib/i18n/server";
 
-export default function LearningPage() {
+export default async function LearningPage() {
+  const t = await getTranslations();
   return (
     <PageHeader
-      title="Learning"
-      description="Phase 0 — learning module arrives in a later phase."
+      title={t("pages.learning.title")}
+      description={t("pages.learning.description")}
     />
   );
 }

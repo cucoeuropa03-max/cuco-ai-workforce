@@ -1,10 +1,12 @@
 import PageHeader from "@/components/common/PageHeader";
+import { getTranslations } from "@/lib/i18n/server";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const t = await getTranslations();
   return (
     <PageHeader
-      title="Settings"
-      description="Phase 0 — settings arrive in a later phase."
+      title={t("pages.settings.title")}
+      description={t("pages.settings.description")}
     />
   );
 }

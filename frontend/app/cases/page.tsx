@@ -1,10 +1,12 @@
 import PageHeader from "@/components/common/PageHeader";
+import { getTranslations } from "@/lib/i18n/server";
 
-export default function CasesPage() {
+export default async function CasesPage() {
+  const t = await getTranslations();
   return (
     <PageHeader
-      title="Cases"
-      description="Phase 0 — case management arrives in a later phase."
+      title={t("pages.cases.title")}
+      description={t("pages.cases.description")}
     />
   );
 }
