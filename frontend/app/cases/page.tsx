@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/common/PageHeader";
 import Badge from "@/components/common/Badge";
+import Modal from "@/components/common/Modal";
+import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { listCases } from "@/lib/api";
+import { createCase, listCases } from "@/lib/api";
 import {
   CASE_PRIORITIES,
   CASE_STATUSES,
@@ -14,7 +16,7 @@ import {
   RISK_LEVELS,
 } from "@/lib/enums";
 import { caseStatusTone, formatDateShort, priorityTone, riskTone } from "@/lib/format";
-import type { Case } from "@/types";
+import type { Case, CaseCreateInput } from "@/types";
 
 const inputCls =
   "rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -31,6 +33,9 @@ export default function CasesPage() {
   const [risk, setRisk] = useState("");
   const [priority, setPriority] = useState("");
   const [platform, setPlatform] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [showCreate, setShowCreate] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -59,11 +64,25 @@ export default function CasesPage() {
     return () => {
       cancelled = true;
     };
-  }, [search, caseType, status, risk, priority, platform]);
+  }, [search, caseType, status, risk, priority, platform, reloadKey]);
+
+  async function handleCreate(values: CaseCreateInput) {
+    await createCase(values);
+    setShowCreate(false);
+    setReloadKey((k) => k + 1);
+  }
 
   return (
     <div>
-      <PageHeader title={t("pages.cases.title")} description={t("pages.cases.description")} />
+      <div className="flex items-start justify-between gap-4">
+        <PageHeader title={t("pages.cases.title")} description={t("pages.cases.description")} />
+        <button
+          onClick={() => setShowCreate(true)}
+          className="shrink-0 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90"
+        >
+          + {t("cases.newCase")}
+        </button>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <input
@@ -161,6 +180,10 @@ export default function CasesPage() {
           </table>
         )}
       </div>
+
+      <Modal open={showCreate} title={t("caseForm.createTitle")} onClose={() => setShowCreate(false)}>
+        <CaseForm onSubmit={handleCreate} onCancel={() => setShowCreate(false)} />
+      </Modal>
     </div>
   );
 }

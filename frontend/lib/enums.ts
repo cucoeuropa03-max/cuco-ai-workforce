@@ -1,3 +1,5 @@
+import type { CaseStatus } from "@/types";
+
 export const CASE_TYPES = [
   "RETURN",
   "REFUND",
@@ -46,3 +48,16 @@ export const KANBAN_COLUMNS = [
 ] as const;
 
 export const PLATFORMS = ["Miravia", "AliExpress", "Odoo", "Manual"] as const;
+
+/** Allowed next statuses for a case (mirrors the backend state machine). */
+export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
+  NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],
+  CLASSIFIED: ["ASSIGNED", "REJECTED"],
+  ASSIGNED: ["COLLECTING_EVIDENCE", "REJECTED"],
+  COLLECTING_EVIDENCE: ["REVIEW", "REJECTED"],
+  REVIEW: ["APPROVAL", "REJECTED"],
+  APPROVAL: ["EXECUTION", "CLOSED", "REJECTED"],
+  EXECUTION: ["CLOSED"],
+  CLOSED: [],
+  REJECTED: [],
+};

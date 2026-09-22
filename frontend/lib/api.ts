@@ -2,6 +2,7 @@ import type {
   AuditListResponse,
   AuditLog,
   Case,
+  CaseCreateInput,
   CaseListResponse,
   Task,
   TaskListResponse,
@@ -64,6 +65,21 @@ export function getCase(id: number) {
 }
 export function getCaseAudit(id: number) {
   return api.get<AuditLog[]>(`/api/v1/cases/${id}/audit`);
+}
+export function createCase(body: CaseCreateInput) {
+  return api.post<Case>("/api/v1/cases", body);
+}
+export function updateCase(id: number, body: Record<string, unknown>) {
+  return api.put<Case>(`/api/v1/cases/${id}`, body);
+}
+export function assignCase(
+  id: number,
+  body: { assigned_agent?: string | null; owner?: string | null },
+) {
+  return api.post<Case>(`/api/v1/cases/${id}/assign`, body);
+}
+export function closeCase(id: number) {
+  return api.post<Case>(`/api/v1/cases/${id}/close`);
 }
 
 // ---- Tasks ----

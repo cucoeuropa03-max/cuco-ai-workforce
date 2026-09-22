@@ -42,6 +42,17 @@ export interface Case {
   version: number;
 }
 
+export interface CaseCreateInput {
+  title: string;
+  description?: string | null;
+  platform?: string | null;
+  case_type?: CaseType;
+  risk_level?: RiskLevel;
+  priority?: CasePriority;
+  owner?: string | null;
+  assigned_agent?: string | null;
+}
+
 export interface Task {
   id: number;
   task_number: string;

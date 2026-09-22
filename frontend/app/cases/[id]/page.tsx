@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Badge from "@/components/common/Badge";
+import Modal from "@/components/common/Modal";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { getCase, getCaseAudit, listTasks } from "@/lib/api";
+import { assignCase, closeCase, getCase, getCaseAudit, listTasks, updateCase } from "@/lib/api";
+import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   caseStatusTone,
   formatDate,
@@ -14,6 +16,9 @@ import {
   taskStatusTone,
 } from "@/lib/format";
 import type { AuditLog, Case, Task } from "@/types";
+
+const inputCls =
+  "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -51,6 +56,15 @@ export default function CaseDetailPage() {
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [assignOpen, setAssignOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [assignAgent, setAssignAgent] = useState("");
+  const [assignOwner, setAssignOwner] = useState("");
+  const [nextStatus, setNextStatus] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!caseId) return;
@@ -66,6 +80,7 @@ export default function CaseDetailPage() {
           setCaseData(c);
           setAudit(a);
           setTasks(tk.items);
+          setNextStatus(CASE_TRANSITIONS[c.status][0] ?? "");
           setError(null);
         }
       })
@@ -78,7 +93,7 @@ export default function CaseDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [caseId]);
+  }, [caseId, reloadKey]);
 
   if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
   if (error)
@@ -90,6 +105,61 @@ export default function CaseDetailPage() {
   if (!caseData) return <div className="p-6 text-slate-500">{t("caseDetail.notFound")}</div>;
 
   const timeline = [...audit].reverse();
+  const allowed = CASE_TRANSITIONS[caseData.status];
+  const canClose = allowed.includes("CLOSED");
+
+  async function handleStatusChange() {
+    if (!nextStatus) return;
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await updateCase(caseId, { status: nextStatus });
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleAssign(e: React.FormEvent) {
+    e.preventDefault();
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await assignCase(caseId, {
+        assigned_agent: assignAgent || null,
+        owner: assignOwner || null,
+      });
+      setAssignOpen(false);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  async function handleClose() {
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await closeCase(caseId);
+      setCloseOpen(false);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setActionLoading(false);
+    }
+  }
+
+  function openAssign() {
+    setAssignAgent(caseData!.assigned_agent ?? "");
+    setAssignOwner(caseData!.owner ?? "");
+    setActionError(null);
+    setAssignOpen(true);
+  }
 
   return (
     <div>
@@ -124,6 +194,60 @@ export default function CaseDetailPage() {
       {caseData.description && (
         <p className="mt-4 text-sm text-slate-600">{caseData.description}</p>
       )}
+
+      <div className="mt-6 rounded-lg border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm font-semibold text-slate-700">
+            {t("caseDetail.actions")}:
+          </span>
+
+          {allowed.length > 0 ? (
+            <div className="flex items-center gap-2">
+              <select
+                value={nextStatus}
+                onChange={(e) => setNextStatus(e.target.value)}
+                className={inputCls}
+                aria-label={t("caseDetail.advanceStatus")}
+              >
+                {allowed.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`status.${s}`)}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={handleStatusChange}
+                disabled={actionLoading}
+                className="rounded-md bg-secondary px-3 py-1.5 text-sm font-medium text-white transition hover:bg-secondary/90 disabled:opacity-50"
+              >
+                {actionLoading ? t("common.saving") : t("caseDetail.apply")}
+              </button>
+            </div>
+          ) : (
+            <span className="text-sm text-slate-400">{t("caseDetail.terminal")}</span>
+          )}
+
+          <button
+            onClick={openAssign}
+            className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition hover:bg-slate-50"
+          >
+            {t("caseDetail.assign")}
+          </button>
+
+          <button
+            onClick={() => {
+              setActionError(null);
+              setCloseOpen(true);
+            }}
+            disabled={!canClose}
+            title={canClose ? undefined : t("caseDetail.closeNotAllowed")}
+            className="rounded-md bg-danger px-3 py-1.5 text-sm font-medium text-white transition hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {t("caseDetail.close")}
+          </button>
+        </div>
+        {actionError && <div className="mt-2 text-sm text-red-600">{actionError}</div>}
+      </div>
 
       <Section title={t("caseDetail.timeline")}>
         {timeline.length === 0 ? (
@@ -223,6 +347,68 @@ export default function CaseDetailPage() {
           </table>
         )}
       </Section>
+
+      <Modal open={assignOpen} title={t("caseDetail.assignTitle")} onClose={() => setAssignOpen(false)}>
+        <form onSubmit={handleAssign} className="space-y-3">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              {t("caseDetail.assignedAgent")}
+            </label>
+            <input
+              value={assignAgent}
+              onChange={(e) => setAssignAgent(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              {t("caseDetail.owner")}
+            </label>
+            <input
+              value={assignOwner}
+              onChange={(e) => setAssignOwner(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          {actionError && <div className="text-sm text-red-600">{actionError}</div>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setAssignOpen(false)}
+              className="rounded-md border border-slate-200 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
+            >
+              {t("common.cancel")}
+            </button>
+            <button
+              type="submit"
+              disabled={actionLoading}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90 disabled:opacity-50"
+            >
+              {actionLoading ? t("common.saving") : t("caseDetail.apply")}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={closeOpen} title={t("caseDetail.close")} onClose={() => setCloseOpen(false)}>
+        <p className="text-sm text-slate-600">{t("caseDetail.closeConfirm")}</p>
+        {actionError && <div className="mt-2 text-sm text-red-600">{actionError}</div>}
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            onClick={() => setCloseOpen(false)}
+            className="rounded-md border border-slate-200 px-4 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
+          >
+            {t("common.cancel")}
+          </button>
+          <button
+            onClick={handleClose}
+            disabled={actionLoading}
+            className="rounded-md bg-danger px-4 py-2 text-sm font-medium text-white transition hover:bg-danger/90 disabled:opacity-50"
+          >
+            {actionLoading ? t("common.saving") : t("caseDetail.close")}
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
