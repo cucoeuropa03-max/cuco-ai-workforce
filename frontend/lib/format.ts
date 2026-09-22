@@ -5,6 +5,7 @@ import type {
   CaseStatus,
   KnowledgePublicationStatus,
   KnowledgeStatus,
+  LessonStatus,
   RiskLevel,
   SLALevel,
   TaskStatus,
@@ -210,6 +211,29 @@ export function slaLevelTone(level: SLALevel): BadgeTone {
     case "YELLOW":
       return "amber";
     case "NONE":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function lessonStatusTone(status: LessonStatus): BadgeTone {
+  switch (status) {
+    case "APPROVED_FOR_KNOWLEDGE_PROPOSAL":
+    case "MERGED":
+      return "green";
+    case "REJECTED":
+      return "red";
+    case "UNDER_REVIEW":
+      return "blue";
+    case "TRIAGED":
+      return "purple";
+    case "NEED_INFORMATION":
+    case "PROPOSED":
+      return "amber";
+    case "DUPLICATE":
+      return "orange";
+    case "ARCHIVED":
       return "gray";
     default:
       return "gray";

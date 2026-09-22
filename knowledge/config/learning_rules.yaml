@@ -1,0 +1,31 @@
+# Phase 6 controlled-learning rules (never hardcoded in code).
+# Contains no customer data and no API keys.
+
+lesson_creation:
+  require_human_feedback: true
+  create_on_actions:
+    - APPROVED_WITH_EDIT
+    - REJECTED
+    - NEED_MORE_INFORMATION
+    - ESCALATED
+    - EXECUTED_DIFFERENT_ACTION
+
+deduplication:
+  enabled: true
+  auto_merge_max_risk: L3
+  human_merge_required:
+    - L4
+    - L5
+
+publication:
+  human_approval_required: true
+  direct_agent_publish_forbidden: true
+  payload_hash_required: true
+
+privacy:
+  anonymize_customer_name: true
+  anonymize_email: true
+  anonymize_phone: true
+  anonymize_address: true
+  retain_order_reference: false
+  retain_platform_case_reference: true

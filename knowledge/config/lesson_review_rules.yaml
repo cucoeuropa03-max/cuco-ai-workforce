@@ -1,0 +1,24 @@
+# Phase 6 lesson review + knowledge-proposal rules (no customer data / keys).
+
+reviewer_requirements:
+  human_approval_required: true
+  high_risk_human_review:
+    - L4
+    - L5
+
+duplicate_confirmation:
+  auto_merge_max_risk: L3
+  human_confirm_risks:
+    - L4
+    - L5
+
+knowledge_proposal_conditions:
+  min_lesson_status: APPROVED_FOR_KNOWLEDGE_PROPOSAL
+  require_lesson_approved: true
+  require_payload_hash: true
+
+publication_prerequisites:
+  - HUMAN_KNOWLEDGE_APPROVAL
+  - PAYLOAD_HASH_VERIFIED
+  - WEKNORA_WRITE_ENABLED
+  - TARGET_SCOPE_WRITABLE

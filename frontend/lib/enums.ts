@@ -130,6 +130,41 @@ export const SLA_LEVELS = ["NONE", "YELLOW", "RED", "CRITICAL"] as const;
 
 export const RECOMMENDATION_STATUSES = ["PENDING", "ACCEPTED", "MODIFIED", "REJECTED"] as const;
 
+export const LESSON_STATUSES = [
+  "PROPOSED",
+  "TRIAGED",
+  "DUPLICATE",
+  "UNDER_REVIEW",
+  "NEED_INFORMATION",
+  "APPROVED_FOR_KNOWLEDGE_PROPOSAL",
+  "REJECTED",
+  "MERGED",
+  "ARCHIVED",
+] as const;
+
+export const HUMAN_ACTIONS = [
+  "APPROVED_UNCHANGED",
+  "APPROVED_WITH_EDIT",
+  "REJECTED",
+  "NEED_MORE_INFORMATION",
+  "ESCALATED",
+  "DEFERRED",
+  "CANCELLED",
+  "EXECUTED_DIFFERENT_ACTION",
+] as const;
+
+export const KNOWLEDGE_PROPOSAL_STATUSES = [
+  "DRAFT",
+  "READY_FOR_REVIEW",
+  "APPROVAL_PENDING",
+  "APPROVED",
+  "REJECTED",
+  "PUBLICATION_PENDING",
+  "PUBLISHED",
+  "PUBLICATION_FAILED",
+  "CANCELLED",
+] as const;
+
 /** Allowed next statuses for a case (mirrors the backend state machine). */
 export const CASE_TRANSITIONS: Record<CaseStatus, CaseStatus[]> = {
   NEW: ["CLASSIFIED", "ASSIGNED", "REJECTED"],

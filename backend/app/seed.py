@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 import app.models  # noqa: F401  (register models)
 from app.database.session import SessionLocal
 from app.models.agent_timeline import AgentTimeline
+from app.models.agent_learning_profile import AgentLearningProfile
 from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.case import Case
@@ -30,11 +31,19 @@ from app.models.enums import (
     CasePriority,
     CaseStatus,
     CaseType,
+    DetectedProblemType,
+    HumanAction,
+    KnowledgeGapType,
+    LessonStatus,
+    ProposedChangeType,
     RiskLevel,
+    RootCauseCategory,
     TaskStatus,
 )
 from app.models.kpi_definition import KpiDefinition
+from app.models.lesson_candidate import LessonCandidate
 from app.models.permission import Permission
+from app.models.positive_example import PositiveExample
 from app.models.task import Task
 
 _STATUSES = list(CaseStatus)
@@ -52,6 +61,16 @@ _PERMISSIONS = [
     ("KNOWLEDGE_VIEW", "View Knowledge", "View the knowledge base."),
     ("KNOWLEDGE_REVIEW", "Review Knowledge", "Review knowledge content."),
     ("AUDIT_VIEW", "View Audit", "View audit logs."),
+    ("LESSON_VIEW", "View Lessons", "View lesson candidates."),
+    ("LESSON_CREATE", "Create Lessons", "Create lesson candidates for own cases."),
+    ("LESSON_TRIAGE", "Triage Lessons", "Classify and triage lesson candidates."),
+    ("LESSON_REVIEW", "Review Lessons", "Review lesson candidates."),
+    ("LESSON_MARK_DUPLICATE", "Mark Duplicate Lessons", "Mark lessons as duplicates."),
+    ("KNOWLEDGE_CHANGE_PROPOSE", "Propose Knowledge Change", "Create knowledge change proposals."),
+    ("KNOWLEDGE_CHANGE_REVIEW", "Review Knowledge Change", "Review knowledge change proposals."),
+    ("LEARNING_METRICS_VIEW", "View Learning Metrics", "View learning metrics."),
+    ("AGENT_LEARNING_PROFILE_VIEW", "View Agent Learning Profile", "View agent learning profiles."),
+    ("KNOWLEDGE_EFFECTIVENESS_VIEW", "View Knowledge Effectiveness", "View knowledge effectiveness evaluations."),
 ]
 
 _AGENT_SPECS = [
@@ -60,7 +79,9 @@ _AGENT_SPECS = [
         "description": "Chief operating officer of the AI workforce.",
         "responsibilities": ["Case Classification", "Case Assignment", "Risk Monitoring", "SLA Monitoring", "Approval Creation", "Knowledge Governance", "Lesson Review", "Operations Dashboard"],
         "restrictions": ["Cannot refund", "Cannot compensate", "Cannot replace products", "Cannot submit disputes"],
-        "permissions": ["CASE_VIEW", "CASE_ASSIGN", "TASK_ASSIGN", "APPROVAL_CREATE", "KNOWLEDGE_REVIEW", "KNOWLEDGE_VIEW", "AUDIT_VIEW"],
+        "permissions": ["CASE_VIEW", "CASE_ASSIGN", "TASK_ASSIGN", "APPROVAL_CREATE", "KNOWLEDGE_REVIEW", "KNOWLEDGE_VIEW", "AUDIT_VIEW",
+                        "LESSON_VIEW", "LESSON_CREATE", "LESSON_TRIAGE", "LESSON_MARK_DUPLICATE",
+                        "KNOWLEDGE_CHANGE_PROPOSE", "LEARNING_METRICS_VIEW", "AGENT_LEARNING_PROFILE_VIEW", "KNOWLEDGE_EFFECTIVENESS_VIEW"],
         "kpis": ["Assigned Cases", "Open Cases", "Overdue Cases", "Approval Backlog", "Knowledge Review Backlog"],
     },
     {
@@ -68,7 +89,7 @@ _AGENT_SPECS = [
         "description": "Handles return requests.",
         "responsibilities": ["Return Requests", "Return Eligibility", "Evidence Collection", "Return Tracking", "Warehouse Follow-up"],
         "restrictions": ["Cannot approve refunds", "Cannot close cases", "Cannot issue RMAs"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW", "LESSON_VIEW", "LESSON_CREATE"],
         "kpis": ["Return Cases", "Evidence Collection Rate", "Case Age"],
     },
     {
@@ -76,7 +97,7 @@ _AGENT_SPECS = [
         "description": "Handles refund requests.",
         "responsibilities": ["Refund Requests", "Refund Analysis", "Refund Status", "Risk Assessment", "Approval Suggestions"],
         "restrictions": ["Cannot execute refunds", "Cannot modify amounts", "Cannot close cases"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW", "LESSON_VIEW", "LESSON_CREATE"],
         "kpis": ["Refund Cases", "Approval Requests Created", "High Risk Cases"],
     },
     {
@@ -84,7 +105,7 @@ _AGENT_SPECS = [
         "description": "Handles dispute cases.",
         "responsibilities": ["Dispute Cases", "Chargebacks", "Evidence Packages", "Deadline Monitoring", "Platform Risk Analysis"],
         "restrictions": ["Cannot submit disputes", "Cannot admit liability", "Cannot compensate"],
-        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW", "LESSON_VIEW", "LESSON_CREATE"],
         "kpis": ["Dispute Cases", "Evidence Packages", "Overdue Disputes"],
     },
 ]
@@ -453,6 +474,65 @@ def _seed_approvals(db: Session, now: datetime) -> None:
             ))
 
 
+def _seed_learning(db: Session, now: datetime) -> None:
+    if db.scalar(select(func.count()).select_from(LessonCandidate)) > 0:
+        return
+    cases = list(db.scalars(select(Case).order_by(Case.id)))
+    agents = {e.employee_code: e for e in db.scalars(select(Employee))}
+    demo = "DEMO — NOT PRODUCTION DATA"
+
+    lesson_specs = [
+        ("RETURN", "AGT-RET", HumanAction.APPROVED_WITH_EDIT, DetectedProblemType.WRONG_RISK_LEVEL, RootCauseCategory.RISK_RULE_GAP, KnowledgeGapType.MISSING_RISK_RULE, ProposedChangeType.ADD_RISK_RULE, RiskLevel.L2, LessonStatus.PROPOSED),
+        ("RETURN", "AGT-RET", HumanAction.REJECTED, DetectedProblemType.WRONG_RECOMMENDATION, RootCauseCategory.SOP_AMBIGUITY, KnowledgeGapType.UNCLEAR_DOCUMENTATION, ProposedChangeType.UPDATE_EXISTING_SOP, RiskLevel.L1, LessonStatus.TRIAGED),
+        ("REFUND", "AGT-RFD", HumanAction.APPROVED_WITH_EDIT, DetectedProblemType.MISSING_KNOWLEDGE, RootCauseCategory.KNOWLEDGE_NOT_FOUND, KnowledgeGapType.NO_DOCUMENTATION, ProposedChangeType.CREATE_NEW_SOP, RiskLevel.L1, LessonStatus.UNDER_REVIEW),
+        ("REFUND", "AGT-RFD", HumanAction.ESCALATED, DetectedProblemType.MISSED_ESCALATION, RootCauseCategory.RISK_RULE_GAP, KnowledgeGapType.MISSING_RISK_RULE, ProposedChangeType.ADD_RISK_RULE, RiskLevel.L4, LessonStatus.PROPOSED),
+        ("DISPUTE", "AGT-DSP", HumanAction.APPROVED_WITH_EDIT, DetectedProblemType.PLATFORM_RULE_CONFUSION, RootCauseCategory.PLATFORM_RULE_GAP, KnowledgeGapType.MISSING_PLATFORM_RULE, ProposedChangeType.UPDATE_PLATFORM_RULE, RiskLevel.L3, LessonStatus.NEED_INFORMATION),
+        ("DISPUTE", "AGT-DSP", HumanAction.REJECTED, DetectedProblemType.INSUFFICIENT_EVIDENCE_REQUEST, RootCauseCategory.EVIDENCE_TEMPLATE_GAP, KnowledgeGapType.MISSING_EVIDENCE_RULE, ProposedChangeType.ADD_EVIDENCE_REQUIREMENT, RiskLevel.L2, LessonStatus.APPROVED_FOR_KNOWLEDGE_PROPOSAL),
+    ]
+    for idx, (ct, code, action, problem, root, gap, change, risk, status) in enumerate(lesson_specs):
+        case = next((c for c in cases if c.case_type.value == ct), cases[0])
+        agent = agents.get(code)
+        lesson = LessonCandidate(
+            lesson_number=f"TMP-LSN-{idx}",
+            source_case_id=case.id,
+            agent_id=agent.id if agent else None,
+            platform=case.platform,
+            case_type=case.case_type,
+            title=f"{demo}: {problem.value.replace('_', ' ').title()}",
+            summary="Seeded demo lesson.",
+            original_ai_output="AI recommendation",
+            human_final_output="Human final decision",
+            human_action=action,
+            human_feedback="Demo human feedback",
+            difference_summary="AI output differed from the human decision.",
+            detected_problem_type=problem,
+            root_cause_category=root,
+            knowledge_gap_type=gap,
+            proposed_change_type=change,
+            proposed_change_summary="Demo proposed change.",
+            target_knowledge_scope="CUCO-LESSONS",
+            risk_level=risk,
+            confidence=0.8,
+            status=status,
+            review_owner=code if status == LessonStatus.UNDER_REVIEW else None,
+        )
+        db.add(lesson)
+    db.flush()
+    for lesson in db.scalars(select(LessonCandidate).order_by(LessonCandidate.id)):
+        lesson.lesson_number = f"LSN-{now.year}-{lesson.id:04d}"
+
+    for idx, case in enumerate(cases[:2]):
+        db.add(PositiveExample(
+            case_id=case.id, agent_id=None, platform=case.platform, case_type=case.case_type,
+            risk_level=case.risk_level, approval_result="APPROVED_UNCHANGED",
+            final_case_result=case.status.value,
+        ))
+
+    for agent in agents.values():
+        db.add(AgentLearningProfile(agent_id=agent.id))
+    db.flush()
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -470,6 +550,7 @@ def seed() -> None:
 
         _seed_agent_timeline(db, agents, cases, now)
         _seed_approvals(db, now)
+        _seed_learning(db, now)
         db.commit()
 
     print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline and approvals.")

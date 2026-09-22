@@ -12,8 +12,10 @@ from app.api.endpoints import (
     integrations_weknora,
     knowledge,
     knowledge_admin,
+    knowledge_proposals,
     learning,
-    lesson_candidates,
+    learning_metrics,
+    lessons,
     settings,
     sla,
     tasks,
@@ -26,7 +28,6 @@ api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(employees.router)
-api_router.include_router(learning.router)
 api_router.include_router(settings.router)
 
 # Phase 1: Case Management Engine.
@@ -44,6 +45,10 @@ api_v1.include_router(knowledge_admin.router)
 api_v1.include_router(integrations_weknora.router)
 # Phase 5: AI Workflow Engine.
 api_v1.include_router(workflows.router)
-api_v1.include_router(lesson_candidates.router)
 api_v1.include_router(sla.router)
+# Phase 6: Controlled Learning System.
+api_v1.include_router(learning.router)
+api_v1.include_router(lessons.router)
+api_v1.include_router(knowledge_proposals.router)
+api_v1.include_router(learning_metrics.router)
 api_router.include_router(api_v1)

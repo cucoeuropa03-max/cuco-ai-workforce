@@ -16,13 +16,20 @@ import type {
   Employee,
   EmployeeListResponse,
   KnowledgeCollection,
+  KnowledgeEffectiveness,
   KnowledgePublication,
   KnowledgeQuery,
   KnowledgeReference,
   KnowledgeSearchResult,
   KpiDefinition,
-  LessonCandidate,
-  LessonCandidateListResponse,
+  LearningMetrics,
+  LearningSummary,
+  Lesson,
+  LessonGenerateResponse,
+  LessonListResponse,
+  KnowledgeChangeProposal,
+  KnowledgeChangeProposalListResponse,
+  AgentLearningProfile,
   Permission,
   Recommendation,
   Task,
@@ -281,12 +288,41 @@ export function executeWorkflow(id: number) {
 export function closeWorkflow(id: number) {
   return api.post<Workflow>(`/api/v1/workflows/${id}/close`);
 }
-export function listLessonCandidates(params?: Record<string, QueryValue>) {
-  return api.get<LessonCandidateListResponse>(`/api/v1/lesson-candidates${buildQuery(params)}`);
+
+// ---- Phase 6: Controlled Learning System ----
+export function getLearningSummary() {
+  return api.get<LearningSummary>("/api/v1/learning/summary");
 }
-export function acceptLessonCandidate(id: number) {
-  return api.post<LessonCandidate>(`/api/v1/lesson-candidates/${id}/accept`);
+export function getLearningMetrics() {
+  return api.get<LearningMetrics>("/api/v1/learning/metrics");
 }
-export function rejectLessonCandidate(id: number) {
-  return api.post<LessonCandidate>(`/api/v1/lesson-candidates/${id}/reject`);
+export function getAgentLearningProfile(id: number) {
+  return api.get<AgentLearningProfile>(`/api/v1/learning/agents/${id}/profile`);
+}
+export function listLessons(params?: Record<string, QueryValue>) {
+  return api.get<LessonListResponse>(`/api/v1/lessons${buildQuery(params)}`);
+}
+export function getLesson(id: number) {
+  return api.get<Lesson>(`/api/v1/lessons/${id}`);
+}
+export function generateLesson(caseId: number, body: Record<string, unknown>) {
+  return api.post<LessonGenerateResponse>(`/api/v1/lessons/generate/${caseId}`, body);
+}
+export function triageLesson(id: number, body?: Record<string, unknown>) {
+  return api.post<Lesson>(`/api/v1/lessons/${id}/triage`, body ?? {});
+}
+export function approveLessonForProposal(id: number) {
+  return api.post<Lesson>(`/api/v1/lessons/${id}/approve-for-proposal`, { actor_type: "human" });
+}
+export function rejectLesson(id: number) {
+  return api.post<Lesson>(`/api/v1/lessons/${id}/reject`, { actor_type: "human" });
+}
+export function listKnowledgeChangeProposals(params?: Record<string, QueryValue>) {
+  return api.get<KnowledgeChangeProposalListResponse>(`/api/v1/knowledge-change-proposals${buildQuery(params)}`);
+}
+export function getKnowledgeChangeProposal(id: number) {
+  return api.get<KnowledgeChangeProposal>(`/api/v1/knowledge-change-proposals/${id}`);
+}
+export function listKnowledgeEffectiveness() {
+  return api.get<{ items: KnowledgeEffectiveness[]; total: number }>("/api/v1/knowledge-effectiveness");
 }

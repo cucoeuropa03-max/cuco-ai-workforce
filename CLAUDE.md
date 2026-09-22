@@ -49,6 +49,20 @@ tasks, knowledge, learning) and integrate with external systems.
 - Workflow logic lives in `backend/app/config/*.yaml` — never hardcode routing,
   state transitions, SLA or evidence rules.
 
+## Learning (Phase 6) rules
+
+- **AI must not directly modify formal knowledge** — no direct SOP edits, no
+  direct WeKnora publication, no direct lesson/proposal approval.
+- **AI must not directly approve lessons or publish WeKnora knowledge.**
+- **A human correction is not automatically company policy** — it is a
+  `LessonCandidate`, never an automatic general rule.
+- **A single case must not auto-promote to a general rule.**
+- **High-risk (L4/L5) lessons require human review.**
+- **All learning data must be minimized** — customer PII is redacted before any
+  lesson/proposal.
+- **After changing the Lesson model**, create an Alembic migration.
+- **After changing learning rules**, run the full regression suite.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -62,8 +76,8 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 5 — AI Workflow Engine.** Phases 0–4 (foundation, Case Engine, AI
-Organization, Approval Center, WeKnora Integration) are complete. The workflow
-engine connects Case · Knowledge · Approval · Agent with rule-based execution
-only. Do not add AI reasoning or production integrations without explicit
-instruction.
+**Phase 6 — Controlled Learning System.** Phases 0–5 (foundation, Case Engine,
+AI Organization, Approval Center, WeKnora Integration, Workflow Engine) are
+complete. The learning system closes the loop from case to lesson to proposal to
+human-approved publication. Do not add AI reasoning or production integrations
+without explicit instruction.

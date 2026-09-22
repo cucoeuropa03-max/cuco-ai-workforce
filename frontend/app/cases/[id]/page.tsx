@@ -7,20 +7,21 @@ import Badge from "@/components/common/Badge";
 import Modal from "@/components/common/Modal";
 import CaseForm from "@/components/cases/CaseForm";
 import { useI18n } from "@/components/i18n/I18nProvider";
-import { assignCase, closeCase, completeTask, getCase, getCaseAudit, getCaseKnowledge, getCaseWorkflow, listAgents, listApprovals, listTasks, startWorkflow, updateCase } from "@/lib/api";
+import { assignCase, closeCase, completeTask, getCase, getCaseAudit, getCaseKnowledge, getCaseWorkflow, listAgents, listApprovals, listLessons, listTasks, startWorkflow, updateCase } from "@/lib/api";
 import { CASE_TRANSITIONS } from "@/lib/enums";
 import {
   approvalStatusTone,
   caseStatusTone,
   formatDate,
   knowledgeStatusTone,
+  lessonStatusTone,
   priorityTone,
   riskTone,
   slaLevelTone,
   taskStatusTone,
   workflowStateTone,
 } from "@/lib/format";
-import type { Approval, AuditLog, Case, CaseCreateInput, CaseKnowledgeResponse, Employee, Task, WorkflowDetail } from "@/types";
+import type { Approval, AuditLog, Case, CaseCreateInput, CaseKnowledgeResponse, Employee, Lesson, Task, WorkflowDetail } from "@/types";
 
 const inputCls =
   "w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 outline-none transition focus:border-secondary focus:ring-1 focus:ring-secondary";
@@ -61,6 +62,7 @@ export default function CaseDetailPage() {
   const [audit, setAudit] = useState<AuditLog[]>([]);
   const [approvals, setApprovals] = useState<Approval[]>([]);
   const [knowledge, setKnowledge] = useState<CaseKnowledgeResponse | null>(null);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
   const [workflow, setWorkflow] = useState<WorkflowDetail | null>(null);
   const [workflowStarted, setWorkflowStarted] = useState(false);
   const [wfLoading, setWfLoading] = useState(false);
@@ -124,6 +126,19 @@ export default function CaseDetailPage() {
   const timeline = [...audit].reverse();
   const allowed = CASE_TRANSITIONS[caseData.status];
   const canClose = allowed.includes("CLOSED");
+
+  useEffect(() => {
+    if (!caseId) return;
+    let cancelled = false;
+    listLessons({ case_id: caseId, limit: 200 })
+      .then((res) => {
+        if (!cancelled) setLessons(res.items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [caseId, reloadKey]);
 
   useEffect(() => {
     if (!caseId) return;
@@ -518,6 +533,39 @@ export default function CaseDetailPage() {
             </button>
             {wfError && <div className="mt-2 text-sm text-red-600">{wfError}</div>}
           </div>
+        )}
+      </Section>
+
+      <Section title={t("learning.title")}>
+        {lessons.length === 0 ? (
+          <p className="text-sm text-slate-500">{t("learning.noLessons")}</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="py-2 pr-4">{t("learning.lessons")}</th>
+                <th className="py-2 pr-4">{t("workflow.state")}</th>
+                <th className="py-2">{t("workflow.risk")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {lessons.map((l) => (
+                <tr key={l.id}>
+                  <td className="py-2 pr-4">
+                    <Link href={`/lessons/${l.id}`} className="text-secondary hover:underline">
+                      {l.title}
+                    </Link>
+                  </td>
+                  <td className="py-2 pr-4">
+                    <Badge tone={lessonStatusTone(l.status)}>{t(`lessonStatus.${l.status}`)}</Badge>
+                  </td>
+                  <td className="py-2">
+                    <Badge tone={riskTone(l.risk_level)}>{l.risk_level}</Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </Section>
 

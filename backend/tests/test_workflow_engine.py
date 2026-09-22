@@ -202,7 +202,7 @@ def test_lesson_trigger_on_modify(db_engine, workflow_case):
         assert rec.status == RecommendationStatus.MODIFIED
         lessons = engine.detail(db, wf.id).lesson_candidates
         assert len(lessons) == 1
-        assert lessons[0].proposed_change == "Return window is actually 30 days"
+        assert lessons[0].proposed_change_summary == "Return window is actually 30 days"
 
 
 def test_close_with_lesson_pending(db_engine, workflow_case):

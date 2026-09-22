@@ -16,6 +16,7 @@ from app.models.enums import (
     ApprovalStatus,
     ApprovalType,
     CaseType,
+    HumanAction,
     KnowledgeQueryStatus,
     RecommendationStatus,
     RiskLevel,
@@ -33,7 +34,7 @@ from app.repositories.workflow_event import (
 from app.schemas.approval import ApprovalCreate
 from app.schemas.evidence import EvidenceRead
 from app.schemas.knowledge_search import KnowledgeSearchRequest
-from app.schemas.lesson_candidate import LessonCandidateRead
+from app.schemas.lesson_candidate import LessonRead
 from app.schemas.recommendation import RecommendationRead
 from app.schemas.workflow import (
     WorkflowDetailResponse,
@@ -149,7 +150,7 @@ class WorkflowEngine:
             events=[WorkflowEventRead.model_validate(e) for e in events],
             evidence=[EvidenceRead.model_validate(x) for x in evidence],
             recommendation=RecommendationRead.model_validate(recommendation) if recommendation else None,
-            lesson_candidates=[LessonCandidateRead.model_validate(c) for c in lessons],
+            lesson_candidates=[LessonRead.model_validate(c) for c in lessons],
         )
 
     def detail_for_case(self, db: Session, case_id: int) -> WorkflowDetailResponse:
@@ -403,12 +404,18 @@ class WorkflowEngine:
         if status == RecommendationStatus.MODIFIED:
             candidate = self._lessons.create(
                 db,
-                case_id=workflow.case_id,
-                recommendation_id=rec.id,
-                human_modification=human_modification,
-                proposed_change=human_modification,
-                target_scope_code=target_scope_code,
-                created_by=decided_by,
+                source_case_id=workflow.case_id,
+                source_workflow_id=workflow.id,
+                source_recommendation_id=rec.id,
+                agent_id=rec.agent_id,
+                title=f"Lesson for case {workflow.case_id}",
+                original_ai_output=rec.recommendation,
+                human_final_output=human_modification,
+                human_action=HumanAction.APPROVED_WITH_EDIT,
+                human_feedback=human_modification,
+                proposed_change_summary=human_modification,
+                target_knowledge_scope=target_scope_code,
+                review_owner=decided_by,
             )
             lesson_id = candidate.id
             self._record_event(

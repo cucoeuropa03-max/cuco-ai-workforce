@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.enums import SLALevel, WorkflowEventType, WorkflowState
 from app.schemas.evidence import EvidenceRead
-from app.schemas.lesson_candidate import LessonCandidateRead
+from app.schemas.lesson_candidate import LessonRead
 from app.schemas.recommendation import RecommendationRead
 
 
@@ -52,7 +52,7 @@ class WorkflowDetailResponse(BaseModel):
     events: list[WorkflowEventRead]
     evidence: list[EvidenceRead]
     recommendation: RecommendationRead | None
-    lesson_candidates: list[LessonCandidateRead]
+    lesson_candidates: list[LessonRead]
 
 
 class WorkflowStart(BaseModel):

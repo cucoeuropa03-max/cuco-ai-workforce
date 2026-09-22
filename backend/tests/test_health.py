@@ -1,9 +1,9 @@
 """Tests for the health endpoint and remaining placeholder routes."""
-# /knowledge moved to /api/v1/knowledge in Phase 4 (WeKnora integration).
+# /knowledge moved to /api/v1/knowledge in Phase 4; /learning moved to
+# /api/v1/learning in Phase 6.
 PLACEHOLDER_PATHS = [
     "/dashboard",
     "/employees",
-    "/learning",
     "/settings",
 ]
 

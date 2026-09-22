@@ -18,14 +18,21 @@ from app.models.enums import (
     CasePriority,
     CaseStatus,
     CaseType,
+    DetectedProblemType,
+    EffectivenessStatus,
     EvidenceStatus,
+    HumanAction,
+    KnowledgeGapType,
     KnowledgeOperationType,
+    KnowledgeProposalStatus,
     KnowledgePublicationStatus,
     KnowledgeQueryStatus,
     KnowledgeStatus,
-    LessonCandidateStatus,
+    LessonStatus,
+    ProposedChangeType,
     RecommendationStatus,
     RiskLevel,
+    RootCauseCategory,
     SLALevel,
     TaskStatus,
     WeKnoraMode,
@@ -33,13 +40,17 @@ from app.models.enums import (
     WorkflowState,
 )
 from app.models.evidence import Evidence
+from app.models.agent_learning_profile import AgentLearningProfile
 from app.models.knowledge_access_scope import KnowledgeAccessScope
+from app.models.knowledge_change_proposal import KnowledgeChangeProposal
+from app.models.knowledge_effectiveness import KnowledgeEffectiveness
 from app.models.knowledge_publication import KnowledgePublication
 from app.models.knowledge_query import KnowledgeQuery
 from app.models.knowledge_reference import KnowledgeReference
 from app.models.kpi_definition import KpiDefinition
 from app.models.lesson_candidate import LessonCandidate
 from app.models.permission import Permission
+from app.models.positive_example import PositiveExample
 from app.models.recommendation import Recommendation
 from app.models.task import Task
 from app.models.workflow import Workflow
@@ -58,11 +69,15 @@ __all__ = [
     "KnowledgeQuery",
     "KnowledgeAccessScope",
     "KnowledgePublication",
+    "KnowledgeChangeProposal",
+    "KnowledgeEffectiveness",
     "Workflow",
     "WorkflowEvent",
     "Recommendation",
     "LessonCandidate",
     "Evidence",
+    "AgentLearningProfile",
+    "PositiveExample",
     "CaseStatus",
     "CasePriority",
     "RiskLevel",
@@ -83,6 +98,13 @@ __all__ = [
     "WorkflowEventType",
     "SLALevel",
     "RecommendationStatus",
-    "LessonCandidateStatus",
     "EvidenceStatus",
+    "LessonStatus",
+    "HumanAction",
+    "DetectedProblemType",
+    "RootCauseCategory",
+    "KnowledgeGapType",
+    "ProposedChangeType",
+    "KnowledgeProposalStatus",
+    "EffectivenessStatus",
 ]

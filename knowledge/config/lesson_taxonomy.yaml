@@ -1,0 +1,83 @@
+# Phase 6 lesson taxonomy — agent learning scope + rule-based root-cause hints.
+# "ALL" in problem_types means the agent (AI COO) may handle every problem type.
+
+agent_learning_scope:
+  AGT-RET:
+    case_types: [RETURN]
+    problem_types:
+      - INTENT_CLASSIFICATION_ERROR
+      - WRONG_SOP_SELECTION
+      - MISSING_KNOWLEDGE
+      - OUTDATED_KNOWLEDGE
+      - INSUFFICIENT_EVIDENCE_REQUEST
+      - EXCESSIVE_EVIDENCE_REQUEST
+      - WRONG_RISK_LEVEL
+      - MISSED_ESCALATION
+      - SLA_HANDLING_ERROR
+      - PLATFORM_RULE_CONFUSION
+      - OTHER
+  AGT-RFD:
+    case_types: [REFUND]
+    problem_types:
+      - INTENT_CLASSIFICATION_ERROR
+      - WRONG_SOP_SELECTION
+      - MISSING_KNOWLEDGE
+      - OUTDATED_KNOWLEDGE
+      - WRONG_RISK_LEVEL
+      - MISSED_ESCALATION
+      - WRONG_APPROVAL_TYPE
+      - SLA_HANDLING_ERROR
+      - PLATFORM_RULE_CONFUSION
+      - OTHER
+  AGT-DSP:
+    case_types: [DISPUTE]
+    problem_types:
+      - INTENT_CLASSIFICATION_ERROR
+      - WRONG_SOP_SELECTION
+      - MISSING_KNOWLEDGE
+      - OUTDATED_KNOWLEDGE
+      - INSUFFICIENT_EVIDENCE_REQUEST
+      - WRONG_RISK_LEVEL
+      - MISSED_ESCALATION
+      - SLA_HANDLING_ERROR
+      - PLATFORM_RULE_CONFUSION
+      - OTHER
+  AGT-COO:
+    case_types: [RETURN, REFUND, DISPUTE, KNOWLEDGE, OTHER]
+    problem_types: [ALL]
+
+# Rule-based hints mapping a detected problem type to a likely root cause,
+# knowledge gap and proposed change type (used only as a starting point).
+problem_hints:
+  MISSING_KNOWLEDGE:
+    root_cause: KNOWLEDGE_NOT_FOUND
+    knowledge_gap: NO_DOCUMENTATION
+    change: CREATE_NEW_SOP
+  OUTDATED_KNOWLEDGE:
+    root_cause: PLATFORM_RULE_OUTDATED
+    knowledge_gap: OUTDATED_DOCUMENTATION
+    change: UPDATE_EXISTING_SOP
+  WRONG_SOP_SELECTION:
+    root_cause: SOP_AMBIGUITY
+    knowledge_gap: UNCLEAR_DOCUMENTATION
+    change: UPDATE_EXISTING_SOP
+  WRONG_RISK_LEVEL:
+    root_cause: RISK_RULE_GAP
+    knowledge_gap: MISSING_RISK_RULE
+    change: ADD_RISK_RULE
+  MISSED_ESCALATION:
+    root_cause: RISK_RULE_GAP
+    knowledge_gap: MISSING_RISK_RULE
+    change: ADD_RISK_RULE
+  WRONG_APPROVAL_TYPE:
+    root_cause: APPROVAL_RULE_GAP
+    knowledge_gap: MISSING_APPROVAL_RULE
+    change: ADD_APPROVAL_RULE
+  INSUFFICIENT_EVIDENCE_REQUEST:
+    root_cause: EVIDENCE_TEMPLATE_GAP
+    knowledge_gap: MISSING_EVIDENCE_RULE
+    change: ADD_EVIDENCE_REQUIREMENT
+  PLATFORM_RULE_CONFUSION:
+    root_cause: PLATFORM_RULE_GAP
+    knowledge_gap: MISSING_PLATFORM_RULE
+    change: UPDATE_PLATFORM_RULE

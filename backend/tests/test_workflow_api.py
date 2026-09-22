@@ -174,13 +174,18 @@ def test_lesson_candidate_flow_api(client, workflow_org):
     assert resp.status_code == 200
     assert resp.json()["status"] == "MODIFIED"
 
-    lessons = client.get("/api/v1/lesson-candidates").json()
+    lessons = client.get("/api/v1/lessons").json()
     assert lessons["total"] == 1
     candidate = lessons["items"][0]
-    assert candidate["target_scope_code"] == "CUCO-LESSONS"
+    assert candidate["target_knowledge_scope"] == "CUCO-LESSONS"
 
-    accept = client.post(f"/api/v1/lesson-candidates/{candidate['id']}/accept").json()
-    assert accept["status"] == "ACCEPTED"
+    triaged = client.post(f"/api/v1/lessons/{candidate['id']}/triage", json={}).json()
+    assert triaged["status"] == "TRIAGED"
+    approved = client.post(
+        f"/api/v1/lessons/{candidate['id']}/approve-for-proposal",
+        json={"actor_type": "human"},
+    ).json()
+    assert approved["status"] == "APPROVED_FOR_KNOWLEDGE_PROPOSAL"
 
 
 def test_case_workflow_endpoint(client, workflow_org):

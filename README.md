@@ -4,12 +4,12 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 5 — AI Workflow Engine.** The system has a
+> **Current status: Phase 6 — Controlled Learning System.** The system has a
 > Case → Task → Audit Log workflow, an AI-employee organization, an
-> approval/governance layer, a knowledge layer (WeKnora, Mock by default), and a
-> rule-based workflow engine connecting them. No AI reasoning engines or
-> production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
-> governance rules.
+> approval/governance layer, a knowledge layer (WeKnora, Mock by default), a
+> rule-based workflow engine, and a controlled-learning loop (lesson → proposal →
+> approval → publication → evaluation). No AI reasoning engines or production
+> third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for governance rules.
 
 ---
 
@@ -166,6 +166,31 @@ API: `POST/GET /api/v1/workflows`, `GET /api/v1/workflows/{id}`,
 `POST .../{id}/transition|escalate|collect-evidence|evidence|complete-evidence|knowledge-review|recommendation|decision|decide-recommendation|execute|resolve-lesson|close|refresh-sla`,
 `GET /api/v1/cases/{id}/workflow`, `GET /api/v1/lesson-candidates`,
 `POST /api/v1/lesson-candidates/{id}/accept|reject`, `GET /api/v1/sla/overdue`.
+
+## Controlled Learning System (Phase 6)
+
+Closes the learning loop: Case → AI recommendation → human review/decision →
+difference analysis → `LessonCandidate` → AI COO review → human
+`KNOWLEDGE_APPROVAL` → controlled WeKnora publication → effectiveness
+evaluation.
+
+- **Rule-based difference analyzer** (LLM analyzer is a placeholder only).
+- **Lesson lifecycle** (`PROPOSED → … → APPROVED_FOR_KNOWLEDGE_PROPOSAL`),
+  rule-based de-duplication (L4/L5 never auto-merge), human-gated review.
+- **Knowledge change proposal** — reuses Phase 3 Approval + Phase 4
+  KnowledgePublicationService; approval and publication stay separate.
+- **Data minimization** — customer PII is redacted before any lesson/proposal.
+- **Learning metrics / agent profile / effectiveness** — computed from DB, marked
+  `DEMO` for seeded data.
+
+See [docs/learning_system.md](docs/learning_system.md),
+[docs/lesson_governance.md](docs/lesson_governance.md),
+[docs/knowledge_improvement_lifecycle.md](docs/knowledge_improvement_lifecycle.md).
+
+API: `GET /api/v1/learning/summary|metrics|agents/{id}/profile`,
+`POST /api/v1/lessons/generate/{case_id}`, `GET/POST /api/v1/lessons[/{id}]`,
+`GET/PUT/POST /api/v1/knowledge-change-proposals[/{id}]`,
+`GET /api/v1/knowledge-effectiveness[/{id}]`.
 
 ## Folders
 

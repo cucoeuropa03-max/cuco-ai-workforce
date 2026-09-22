@@ -539,3 +539,189 @@ export interface LessonCandidateListResponse {
   items: LessonCandidate[];
   total: number;
 }
+
+// ---- Phase 6: Controlled Learning System ----
+
+export type LessonStatus =
+  | "PROPOSED"
+  | "TRIAGED"
+  | "DUPLICATE"
+  | "UNDER_REVIEW"
+  | "NEED_INFORMATION"
+  | "APPROVED_FOR_KNOWLEDGE_PROPOSAL"
+  | "REJECTED"
+  | "MERGED"
+  | "ARCHIVED";
+
+export type HumanAction =
+  | "APPROVED_UNCHANGED"
+  | "APPROVED_WITH_EDIT"
+  | "REJECTED"
+  | "NEED_MORE_INFORMATION"
+  | "ESCALATED"
+  | "DEFERRED"
+  | "CANCELLED"
+  | "EXECUTED_DIFFERENT_ACTION";
+
+export type KnowledgeProposalStatus =
+  | "DRAFT"
+  | "READY_FOR_REVIEW"
+  | "APPROVAL_PENDING"
+  | "APPROVED"
+  | "REJECTED"
+  | "PUBLICATION_PENDING"
+  | "PUBLISHED"
+  | "PUBLICATION_FAILED"
+  | "CANCELLED";
+
+export type EffectivenessStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "INSUFFICIENT_DATA";
+
+export interface Lesson {
+  id: number;
+  lesson_number: string;
+  source_case_id: number;
+  source_workflow_id: number | null;
+  source_recommendation_id: number | null;
+  source_approval_id: number | null;
+  agent_id: number | null;
+  platform: string | null;
+  case_type: CaseType | null;
+  sop_code: string | null;
+  title: string;
+  summary: string | null;
+  original_ai_output: string | null;
+  human_final_output: string | null;
+  human_action: HumanAction | null;
+  human_feedback: string | null;
+  correction_reason: string | null;
+  difference_summary: string | null;
+  detected_problem_type: string | null;
+  root_cause_category: string | null;
+  knowledge_gap_type: string | null;
+  proposed_change_type: string | null;
+  proposed_change_summary: string | null;
+  proposed_content: string | null;
+  target_knowledge_scope: string | null;
+  target_knowledge_id: string | null;
+  target_knowledge_version: string | null;
+  knowledge_references: unknown[] | null;
+  risk_level: RiskLevel;
+  confidence: number;
+  occurrence_count: number;
+  duplicate_group_id: string | null;
+  status: LessonStatus;
+  review_owner: string | null;
+  review_comment: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LessonListResponse {
+  items: Lesson[];
+  total: number;
+}
+
+export interface LessonGenerateResponse {
+  kind: string;
+  lesson: Lesson | null;
+  difference_summary: string | null;
+  problem_type: string | null;
+}
+
+export interface KnowledgeChangeProposal {
+  id: number;
+  proposal_number: string;
+  source_lesson_id: number | null;
+  source_case_id: number | null;
+  proposed_by_agent_id: number | null;
+  proposal_type: string;
+  target_scope_code: string;
+  target_external_knowledge_id: string | null;
+  target_version: string | null;
+  title: string;
+  current_content_summary: string | null;
+  proposed_content: string | null;
+  change_summary: string | null;
+  business_reason: string | null;
+  risk_level: RiskLevel;
+  status: KnowledgeProposalStatus;
+  payload_hash: string | null;
+  approval_id: number | null;
+  publication_id: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KnowledgeChangeProposalListResponse {
+  items: KnowledgeChangeProposal[];
+  total: number;
+}
+
+export interface AgentLearningProfile {
+  id: number;
+  agent_id: number;
+  total_reviewed_recommendations: number;
+  approved_unchanged_count: number;
+  approved_with_edit_count: number;
+  rejected_count: number;
+  need_information_count: number;
+  escalated_count: number;
+  lesson_candidate_count: number;
+  approved_lesson_count: number;
+  rejected_lesson_count: number;
+  missed_escalation_count: number;
+  unauthorized_action_attempt_count: number;
+  knowledge_gap_count: number;
+  classification_error_count: number;
+  sop_selection_error_count: number;
+  risk_assessment_error_count: number;
+  last_learning_activity_at: string | null;
+}
+
+export interface LearningMetrics {
+  recommendation_review_count: number;
+  human_acceptance_rate: number;
+  human_edit_rate: number;
+  rejection_rate: number;
+  lesson_candidate_rate: number;
+  recurring_error_count: number;
+  knowledge_gap_count: number;
+  missed_escalation_count: number;
+  unauthorized_action_attempt_count: number;
+  lesson_approval_rate: number;
+  knowledge_proposal_count: number;
+  knowledge_publication_success_rate: number;
+  demo: boolean;
+}
+
+export interface LearningSummary {
+  pending_lessons: number;
+  under_review: number;
+  need_information: number;
+  duplicate_lessons: number;
+  approved_for_proposal: number;
+  proposals_pending_approval: number;
+  publication_failures: number;
+  recurring_errors: number;
+  knowledge_gaps: number;
+  missed_escalations: number;
+  unauthorized_action_attempts: number;
+  demo: boolean;
+}
+
+export interface KnowledgeEffectiveness {
+  id: number;
+  publication_id: number | null;
+  knowledge_scope: string | null;
+  knowledge_version: string | null;
+  problem_type: string | null;
+  cases_before_count: number;
+  errors_before_count: number;
+  cases_after_count: number;
+  errors_after_count: number;
+  recurrence_delta: number;
+  status: EffectivenessStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}

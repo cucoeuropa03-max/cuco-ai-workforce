@@ -10,6 +10,7 @@ import {
   getAgentCapabilities,
   getAgentKnowledgeScopes,
   getAgentKpis,
+  getAgentLearningProfile,
   getAgentPermissions,
   getAgentTimeline,
   listCases,
@@ -20,6 +21,7 @@ import { agentStatusTone, caseStatusTone, formatDate, priorityTone } from "@/lib
 import type {
   AgentCapabilities,
   AgentKnowledgeScope,
+  AgentLearningProfile,
   AgentTimeline,
   Case,
   Employee,
@@ -49,6 +51,7 @@ export default function EmployeeDetailPage() {
   const [timeline, setTimeline] = useState<AgentTimeline[]>([]);
   const [kpis, setKpis] = useState<KpiDefinition[]>([]);
   const [knowledgeScopes, setKnowledgeScopes] = useState<AgentKnowledgeScope[]>([]);
+  const [profile, setProfile] = useState<AgentLearningProfile | null>(null);
   const [assignedCases, setAssignedCases] = useState<Case[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +92,19 @@ export default function EmployeeDetailPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    return () => {
+      cancelled = true;
+    };
+  }, [agentId, reloadKey]);
+
+  useEffect(() => {
+    if (!agentId) return;
+    let cancelled = false;
+    getAgentLearningProfile(agentId)
+      .then((p) => {
+        if (!cancelled) setProfile(p);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -233,6 +249,47 @@ export default function EmployeeDetailPage() {
               ))}
             </tbody>
           </table>
+        )}
+      </Section>
+
+      <Section title={t("learning.profile")}>
+        {!profile ? (
+          <p className="text-sm text-slate-500">{t("learning.noLessons")}</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("learning.pendingLessons")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.lesson_candidate_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("humanAction.APPROVED_UNCHANGED")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.approved_unchanged_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("humanAction.APPROVED_WITH_EDIT")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.approved_with_edit_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("humanAction.REJECTED")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.rejected_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("learning.missedEscalations")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.missed_escalation_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("learning.knowledgeGaps")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.knowledge_gap_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("learning.unauthorizedAttempts")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.unauthorized_action_attempt_count}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase text-slate-400">{t("learning.recurringErrors")}</div>
+              <div className="text-lg font-semibold text-slate-700">{profile.classification_error_count + profile.sop_selection_error_count + profile.risk_assessment_error_count}</div>
+            </div>
+          </div>
         )}
       </Section>
 
