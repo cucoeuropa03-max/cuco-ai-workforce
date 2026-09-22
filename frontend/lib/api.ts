@@ -1,10 +1,80 @@
+import type {
+  AuditListResponse,
+  AuditLog,
+  Case,
+  CaseListResponse,
+  Task,
+  TaskListResponse,
+} from "@/types";
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`);
+type QueryValue = string | number | undefined | null;
+
+function buildQuery(params?: Record<string, QueryValue>): string {
+  if (!params) return "";
+  const parts = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== "")
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+  return parts.length ? `?${parts.join("&")}` : "";
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, init);
   if (!res.ok) {
-    throw new Error(`API ${path} failed: ${res.status}`);
+    let detail = `API ${path} failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body?.detail) detail = body.detail;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(detail);
   }
   return (await res.json()) as T;
+}
+
+function jsonInit(method: string, body?: unknown): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  };
+}
+
+export const api = {
+  get<T>(path: string): Promise<T> {
+    return request<T>(path);
+  },
+  post<T>(path: string, body?: unknown): Promise<T> {
+    return request<T>(path, jsonInit("POST", body));
+  },
+  put<T>(path: string, body?: unknown): Promise<T> {
+    return request<T>(path, jsonInit("PUT", body));
+  },
+};
+
+// ---- Cases ----
+export function listCases(params?: Record<string, QueryValue>) {
+  return api.get<CaseListResponse>(`/api/v1/cases${buildQuery(params)}`);
+}
+export function getCase(id: number) {
+  return api.get<Case>(`/api/v1/cases/${id}`);
+}
+export function getCaseAudit(id: number) {
+  return api.get<AuditLog[]>(`/api/v1/cases/${id}/audit`);
+}
+
+// ---- Tasks ----
+export function listTasks(params?: Record<string, QueryValue>) {
+  return api.get<TaskListResponse>(`/api/v1/tasks${buildQuery(params)}`);
+}
+export function getTask(id: number) {
+  return api.get<Task>(`/api/v1/tasks/${id}`);
+}
+
+// ---- Audit ----
+export function listAudit(params?: Record<string, QueryValue>) {
+  return api.get<AuditListResponse>(`/api/v1/audit${buildQuery(params)}`);
 }

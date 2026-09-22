@@ -1,10 +1,8 @@
-"""Tests for the health endpoint and placeholder routes."""
+"""Tests for the health endpoint and remaining placeholder routes."""
 PLACEHOLDER_PATHS = [
     "/dashboard",
     "/employees",
-    "/cases",
     "/approvals",
-    "/tasks",
     "/knowledge",
     "/learning",
     "/settings",

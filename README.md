@@ -4,9 +4,10 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 0 — Foundation.** This repository currently contains
-> only the architecture scaffolding. No business logic, no integrations, no
-> AI-agent behavior. See [CLAUDE.md](CLAUDE.md) for governance rules.
+> **Current status: Phase 1 — Case Management Engine.** The system now has a
+> working Case → Task → Audit Log workflow exposed under `/api/v1/*`. No AI
+> agents or third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
+> governance rules.
 
 ---
 
@@ -53,6 +54,26 @@ The UI is trilingual — **中文 (zh) · Español (es) · English (en)**:
   `locale` cookie.
 - Translation strings live in [`frontend/messages/`](frontend/messages/) and are
   wired through [`frontend/lib/i18n/`](frontend/lib/i18n/).
+
+## Case Management Engine (Phase 1)
+
+The core workflow is **Case → Task → Audit Log**:
+
+- **Cases** — every event (return, refund, dispute, knowledge) becomes a case
+  with a status pipeline (`NEW → CLASSIFIED → ASSIGNED → … → CLOSED/REJECTED`),
+  risk levels (L1–L5), priorities and platforms.
+- **Tasks** — work items attached to a case, with their own status flow.
+- **Audit Log** — every case/task change is recorded as immutable history.
+
+API: `POST/GET /api/v1/cases`, `PUT /api/v1/cases/{id}`,
+`POST /api/v1/cases/{id}/assign|close`, `GET /api/v1/cases/{id}/audit`, plus the
+equivalent `/api/v1/tasks` and `/api/v1/audit` endpoints.
+
+Seed deterministic demo data (20 cases / 40 tasks / 100 audit logs):
+
+```powershell
+.\scripts\seed.ps1
+```
 
 ## Folders
 

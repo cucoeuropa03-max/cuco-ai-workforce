@@ -1,8 +1,9 @@
-"""Aggregates all API routers into a single router."""
+"""Aggregates all API routers."""
 from fastapi import APIRouter
 
 from app.api.endpoints import (
     approvals,
+    audit,
     cases,
     dashboard,
     employees,
@@ -15,12 +16,18 @@ from app.api.endpoints import (
 
 api_router = APIRouter()
 
+# Health check and Phase 0 placeholder routes (future phases).
 api_router.include_router(health.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(employees.router)
-api_router.include_router(cases.router)
 api_router.include_router(approvals.router)
-api_router.include_router(tasks.router)
 api_router.include_router(knowledge.router)
 api_router.include_router(learning.router)
 api_router.include_router(settings.router)
+
+# Phase 1: Case Management Engine.
+api_v1 = APIRouter(prefix="/api/v1")
+api_v1.include_router(cases.router)
+api_v1.include_router(tasks.router)
+api_v1.include_router(audit.router)
+api_router.include_router(api_v1)

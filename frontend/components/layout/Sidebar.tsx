@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/cases", key: "cases", icon: "▤" },
   { href: "/approvals", key: "approvals", icon: "✓" },
   { href: "/tasks", key: "tasks", icon: "☑" },
+  { href: "/audit", key: "audit", icon: "▣" },
   { href: "/knowledge", key: "knowledge", icon: "◈" },
   { href: "/learning", key: "learning", icon: "✎" },
   { href: "/settings", key: "settings", icon: "⚙" },

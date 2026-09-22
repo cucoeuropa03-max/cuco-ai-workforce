@@ -1,0 +1,113 @@
+import type { CasePriority, CaseStatus, RiskLevel, TaskStatus } from "@/types";
+
+export type BadgeTone =
+  | "green"
+  | "red"
+  | "amber"
+  | "orange"
+  | "blue"
+  | "teal"
+  | "purple"
+  | "gray";
+
+export function caseStatusTone(status: CaseStatus): BadgeTone {
+  switch (status) {
+    case "CLOSED":
+      return "green";
+    case "REJECTED":
+      return "red";
+    case "NEW":
+      return "blue";
+    case "CLASSIFIED":
+      return "purple";
+    case "ASSIGNED":
+      return "teal";
+    case "COLLECTING_EVIDENCE":
+      return "orange";
+    case "REVIEW":
+      return "amber";
+    case "APPROVAL":
+      return "blue";
+    case "EXECUTION":
+      return "purple";
+    default:
+      return "gray";
+  }
+}
+
+export function taskStatusTone(status: TaskStatus): BadgeTone {
+  switch (status) {
+    case "DONE":
+      return "green";
+    case "BLOCKED":
+      return "red";
+    case "IN_PROGRESS":
+      return "teal";
+    case "OPEN":
+      return "blue";
+    case "WAITING":
+      return "amber";
+    case "CANCELLED":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function priorityTone(priority: CasePriority): BadgeTone {
+  switch (priority) {
+    case "CRITICAL":
+      return "red";
+    case "URGENT":
+      return "orange";
+    case "HIGH":
+      return "amber";
+    case "NORMAL":
+      return "blue";
+    case "LOW":
+      return "gray";
+    default:
+      return "gray";
+  }
+}
+
+export function riskTone(risk: RiskLevel): BadgeTone {
+  switch (risk) {
+    case "L5":
+      return "red";
+    case "L4":
+      return "orange";
+    case "L3":
+      return "amber";
+    case "L2":
+      return "teal";
+    case "L1":
+      return "green";
+    default:
+      return "gray";
+  }
+}
+
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString(undefined, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function formatDateShort(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+}
