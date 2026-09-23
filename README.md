@@ -4,14 +4,14 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 11 — Marketplace Interaction Layer.** The system has a
+> **Current status: Phase 12 — Autonomous Operations Center.** The system has a
 > Case → Task → Audit workflow, an AI-employee organization, an approval /
 > governance layer, WeKnora knowledge, a rule-based workflow engine, a
 > controlled-learning loop, a Cumora Agent Office, a governed LLM layer, a Human
-> Interaction Hub, an Execution Governance Layer, and a browser-first Marketplace
-> Interaction Layer (Miravia + AliExpress, Mock by default). Every marketplace
-> operation routes through Execution Governance. No real marketplace connection
-> and no auto-execution. See [CLAUDE.md](CLAUDE.md) for governance rules.
+> Interaction Hub, an Execution Governance Layer, a browser-first Marketplace
+> Interaction Layer, and an Autonomous Operations Center (goals, contracts,
+> collaboration, operational memory, planning, command center). No new agents,
+> no autonomous business approval, no governance bypass. See [CLAUDE.md](CLAUDE.md).
 
 ---
 
@@ -319,6 +319,28 @@ API: `GET /api/v1/marketplace/profiles|skills|changes|dashboard`,
 `POST /api/v1/marketplace/skills/{code}/invoke`.
 
 UI: `/marketplace`.
+
+## Autonomous Operations Center (Phase 12)
+
+Transforms the AI workforce into an autonomous operations organization via the
+observe → analyze → plan → execute → verify → learn → improve loop. No new agents,
+no governance bypass, no autonomous business approval or knowledge publication.
+
+- **Goal Engine** — business objectives with owner, metrics, status lifecycle.
+- **Agent Contract Registry + Collaboration Hub** — governed, auditable agent
+  collaboration.
+- **Operational Memory** — recent operations / risks / patterns (separate from
+  WeKnora approved knowledge).
+- **Planning / Queue / Observation / Strategy engines** — recommendations and
+  read-only aggregations only.
+- **Command Center** — goals, workload, queues and health.
+
+See [docs/autonomous_operations.md](docs/autonomous_operations.md).
+
+API: `GET /api/v1/operations/command-center|goals|queues|observation|strategy|contracts|collaborations|plans|reviews`,
+`POST /api/v1/operations/goals|memory|collaborations|plans|reviews`.
+
+UI: `/operations`.
 
 ## Folders
 

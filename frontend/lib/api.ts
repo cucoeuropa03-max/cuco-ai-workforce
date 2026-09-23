@@ -65,6 +65,11 @@ import type {
   MarketplaceEvent,
   MarketplaceSelector,
   MarketplaceSession,
+  OperationalGoal,
+  OperationalMemory,
+  CollaborationRequest,
+  OperationalPlan,
+  CommandCenter,
 } from "@/types";
 
 const API_BASE_URL =
@@ -476,4 +481,24 @@ export function listMarketplaceSessions() {
 }
 export function getMarketplaceEnvironment() {
   return api.get<{ environment: string }>("/api/v1/marketplace/environment");
+}
+
+// ---- Phase 12: Autonomous Operations Center ----
+export function getOperationsCommandCenter() {
+  return api.get<CommandCenter>("/api/v1/operations/command-center");
+}
+export function listOperationalGoals() {
+  return api.get<OperationalGoal[]>("/api/v1/operations/goals");
+}
+export function listOperationalMemory() {
+  return api.get<OperationalMemory[]>("/api/v1/operations/memory");
+}
+export function listCollaborations() {
+  return api.get<CollaborationRequest[]>("/api/v1/operations/collaborations");
+}
+export function listOperationalPlans() {
+  return api.get<OperationalPlan[]>("/api/v1/operations/plans");
+}
+export function getOperationsQueues() {
+  return api.get<Record<string, number>>("/api/v1/operations/queues");
 }

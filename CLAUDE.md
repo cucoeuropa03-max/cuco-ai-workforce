@@ -145,6 +145,22 @@ tasks, knowledge, learning) and integrate with external systems.
 - **After changing skills, profiles, or the marketplace config**, run the
   regression suite.
 
+## Autonomous Operations (Phase 12) rules
+
+- **Do NOT create new AI agents** — only AI COO, Return, Refund and Dispute.
+- **The autonomous loop never bypasses** Approval, Execution Governance, Human
+  Interaction Hub, Knowledge Governance, or the audit layer.
+- **No autonomous business approval** and **no automatic financial action**.
+- **No automatic knowledge publication** — self-improvement still flows through
+  the Phase 6 learning governance and human approval.
+- **Plans, strategy and decision support are recommendations, never permissions.**
+- **Only Execution Governance may authorize execution.**
+- **AI COO may create goals but never modify governance rules.**
+- **Human remains required** for L5 execution, knowledge approval, financial,
+  policy/governance, marketplace-account and permission changes.
+- **After changing goals, contracts, or the operations config**, run the
+  regression suite.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -158,8 +174,8 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 11 — Marketplace Interaction Layer.** Phases 0–10 are complete. The
-marketplace layer is browser-first and Mock by default; every operation routes
-through the Execution Governance layer (no bypass). No real Miravia/AliExpress
-connection, no production account/cookie, no auto-execution. See
-`docs/marketplace_interaction.md`.
+**Phase 12 — Autonomous Operations Center.** Phases 0–11 are complete. The
+operations center runs the observe → analyze → plan → execute → verify → learn →
+improve loop over the existing agents, without creating new agents and without
+bypassing any governance layer. No autonomous business approval, no automatic
+knowledge publication. See `docs/autonomous_operations.md`.

@@ -716,6 +716,60 @@ class MarketplaceEventType(str, Enum):
 
 
 # ---------------------------------------------------------------------------
+# Phase 12 — Autonomous Operations Center enums.
+# ---------------------------------------------------------------------------
+
+class OperationalGoalStatus(str, Enum):
+    NEW = "NEW"
+    ACTIVE = "ACTIVE"
+    AT_RISK = "AT_RISK"
+    BLOCKED = "BLOCKED"
+    COMPLETED = "COMPLETED"
+    ARCHIVED = "ARCHIVED"
+
+
+class CollaborationRequestType(str, Enum):
+    TASK_REQUEST = "TASK_REQUEST"
+    INFORMATION_REQUEST = "INFORMATION_REQUEST"
+    CASE_TRANSFER = "CASE_TRANSFER"
+    ESCALATION = "ESCALATION"
+    KNOWLEDGE_REQUEST = "KNOWLEDGE_REQUEST"
+    EXECUTION_SUPPORT = "EXECUTION_SUPPORT"
+
+
+class CollaborationRequestStatus(str, Enum):
+    OPEN = "OPEN"
+    IN_PROGRESS = "IN_PROGRESS"
+    RESOLVED = "RESOLVED"
+    DECLINED = "DECLINED"
+    CANCELLED = "CANCELLED"
+
+
+class OperationalPlanType(str, Enum):
+    CASE_PLAN = "CASE_PLAN"
+    WORKFLOW_PLAN = "WORKFLOW_PLAN"
+    EXECUTION_PLAN = "EXECUTION_PLAN"
+    RISK_MITIGATION_PLAN = "RISK_MITIGATION_PLAN"
+    KNOWLEDGE_IMPROVEMENT_PLAN = "KNOWLEDGE_IMPROVEMENT_PLAN"
+    OPERATIONAL_GOAL_PLAN = "OPERATIONAL_GOAL_PLAN"
+
+
+class OperationalMemoryKind(str, Enum):
+    RECENT_OPERATION = "RECENT_OPERATION"
+    OPEN_RISK = "OPEN_RISK"
+    RECURRING_PATTERN = "RECURRING_PATTERN"
+    PLATFORM_CHANGE = "PLATFORM_CHANGE"
+    RECENT_FAILURE = "RECENT_FAILURE"
+    RECENT_SUCCESS = "RECENT_SUCCESS"
+
+
+class ReviewPeriod(str, Enum):
+    DAILY = "DAILY"
+    WEEKLY = "WEEKLY"
+    MONTHLY = "MONTHLY"
+
+
+# ---------------------------------------------------------------------------
 # Phase 8 — LLM Intelligence Layer enums.
 # ---------------------------------------------------------------------------
 

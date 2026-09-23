@@ -74,6 +74,12 @@ from app.models.enums import (
     MarketplaceEnvironment,
     MarketplaceStateKind,
     MarketplaceEventType,
+    OperationalGoalStatus,
+    CollaborationRequestType,
+    CollaborationRequestStatus,
+    OperationalPlanType,
+    OperationalMemoryKind,
+    ReviewPeriod,
     MessageType,
     NotificationSeverity,
     NotificationType,
@@ -90,6 +96,7 @@ from app.models.enums import (
     WorkflowState,
 )
 from app.models.agent_activity import AgentActivity
+from app.models.agent_contract import AgentContract
 from app.models.agent_learning_profile import AgentLearningProfile
 from app.models.agent_model_policy import AgentModelPolicy
 from app.models.case_discussion import CaseDiscussion, DiscussionMessage
@@ -99,6 +106,7 @@ from app.models.browser_domain_policy import BrowserDomainPolicy
 from app.models.browser_profile_reference import BrowserProfileReference
 from app.models.browser_session import BrowserSession
 from app.models.channel_configuration import ChannelConfiguration
+from app.models.collaboration_request import CollaborationRequest
 from app.models.channel_delivery import ChannelDelivery
 from app.models.channel_inbound_event import ChannelInboundEvent
 from app.models.cumora_channel_mapping import CumoraChannelMapping
@@ -139,6 +147,10 @@ from app.models.marketplace_selector import MarketplaceSelector
 from app.models.marketplace_skill import MarketplaceSkill
 from app.models.marketplace_state import MarketplaceState
 from app.models.office_notification import OfficeNotification
+from app.models.operational_goal import OperationalGoal
+from app.models.operational_memory import OperationalMemory
+from app.models.operational_plan import OperationalPlan
+from app.models.operational_review import OperationalReview
 from app.models.permission import Permission
 from app.models.positive_example import PositiveExample
 from app.models.prompt_template import PromptTemplate
@@ -291,4 +303,16 @@ __all__ = [
     "MarketplaceEnvironment",
     "MarketplaceStateKind",
     "MarketplaceEventType",
+    "OperationalGoal",
+    "OperationalMemory",
+    "OperationalPlan",
+    "OperationalReview",
+    "AgentContract",
+    "CollaborationRequest",
+    "OperationalGoalStatus",
+    "CollaborationRequestType",
+    "CollaborationRequestStatus",
+    "OperationalPlanType",
+    "OperationalMemoryKind",
+    "ReviewPeriod",
 ]

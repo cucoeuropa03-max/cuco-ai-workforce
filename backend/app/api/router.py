@@ -24,6 +24,7 @@ from app.api.endpoints import (
     llm,
     llm_cases,
     marketplace,
+    operations,
     outbox,
     settings,
     sla,
@@ -74,4 +75,6 @@ api_v1.include_router(human_hub.router)
 api_v1.include_router(execution.router)
 # Phase 11: Marketplace Interaction Layer.
 api_v1.include_router(marketplace.router)
+# Phase 12: Autonomous Operations Center.
+api_v1.include_router(operations.router)
 api_router.include_router(api_v1)

@@ -1012,3 +1012,42 @@ export interface MarketplaceSession {
   status: string;
   case_id: number | null;
 }
+
+// ---- Phase 12: Autonomous Operations Center ----
+export interface OperationalGoal {
+  id: number;
+  goal_code: string;
+  title: string;
+  goal_owner: string | null;
+  status: string;
+  target_metrics: Record<string, unknown> | null;
+}
+
+export interface OperationalMemory {
+  id: number;
+  memory_kind: string;
+  subject: string;
+  detail: string | null;
+}
+
+export interface CollaborationRequest {
+  id: number;
+  request_code: string;
+  request_type: string;
+  target_agent_code: string;
+  status: string;
+  summary: string;
+}
+
+export interface OperationalPlan {
+  id: number;
+  plan_type: string;
+  subject: string;
+  status: string;
+}
+
+export interface CommandCenter {
+  goals: { total: number; active: number; at_risk: number };
+  queues: Record<string, number>;
+  observation: Record<string, number>;
+}

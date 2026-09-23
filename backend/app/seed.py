@@ -735,6 +735,35 @@ def _seed_marketplace(db: Session) -> None:
     SelectorRegistryService().register_all(db)
 
 
+def _seed_operations(db: Session) -> None:
+    """Phase 12: demo operational goals + agent contracts."""
+    from app.models.agent_contract import AgentContract
+    from app.models.enums import OperationalGoalStatus
+    from app.models.operational_goal import OperationalGoal
+
+    if db.scalar(select(func.count()).select_from(OperationalGoal)) == 0:
+        db.add(OperationalGoal(
+            goal_code="GOAL-REDUCE-REFUND-SLA", title="Reduce refund SLA",
+            description="Reduce average refund processing time.", goal_owner="AGT-COO",
+            supporting_agents=["AGT-RFD"], target_metrics={"avg_hours": 20},
+            current_metrics={"avg_hours": 30}, status=OperationalGoalStatus.ACTIVE,
+            created_by_agent="AGT-COO",
+        ))
+
+    if db.scalar(select(func.count()).select_from(AgentContract)) == 0:
+        contracts = [
+            ("AGT-RFD", "AGT-RET", ["INFORMATION_REQUEST", "TASK_REQUEST"]),
+            ("AGT-RFD", "AGT-COO", ["ESCALATION", "INFORMATION_REQUEST", "EXECUTION_SUPPORT"]),
+            ("AGT-RET", "AGT-COO", ["ESCALATION", "INFORMATION_REQUEST"]),
+            ("AGT-DSP", "AGT-COO", ["ESCALATION", "INFORMATION_REQUEST", "EXECUTION_SUPPORT"]),
+            ("AGT-DSP", "AGT-RET", ["INFORMATION_REQUEST"]),
+            ("AGT-DSP", "AGT-RFD", ["INFORMATION_REQUEST"]),
+        ]
+        for agent, target, interactions in contracts:
+            db.add(AgentContract(agent_code=agent, target_agent_code=target,
+                                 allowed_interactions=interactions, enabled=True))
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -757,9 +786,10 @@ def seed() -> None:
         _seed_human_hub(db, now)
         _seed_execution(db)
         _seed_marketplace(db)
+        _seed_operations(db)
         db.commit()
 
-    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer, Human Interaction Hub, Execution Governance and Marketplace Interaction Layers.")
+    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer, Human Interaction Hub, Execution Governance, Marketplace Interaction and Autonomous Operations Layers.")
 
 
 if __name__ == "__main__":

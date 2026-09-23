@@ -31,6 +31,7 @@ export const en: Translations = {
     humanHub: "Human Hub",
     execution: "Execution",
     marketplace: "Marketplace",
+    operations: "Operations",
   },
   pages: {
     dashboard: { title: "Dashboard", description: "Overview of cases, tasks, AI employees and recent activity." },
