@@ -71,6 +71,9 @@ from app.models.enums import (
     MarketplaceSkillDomain,
     MarketplaceChangeType,
     MarketplaceHealthStatus,
+    MarketplaceEnvironment,
+    MarketplaceStateKind,
+    MarketplaceEventType,
     MessageType,
     NotificationSeverity,
     NotificationType,
@@ -130,8 +133,11 @@ from app.models.llm_safety_event import LLMSafetyEvent
 from app.models.llm_trace import LLMTrace
 from app.models.llm_usage_record import LLMUsageRecord
 from app.models.marketplace_change_event import MarketplaceChangeEvent
+from app.models.marketplace_event import MarketplaceEvent
 from app.models.marketplace_profile import MarketplaceProfile
+from app.models.marketplace_selector import MarketplaceSelector
 from app.models.marketplace_skill import MarketplaceSkill
+from app.models.marketplace_state import MarketplaceState
 from app.models.office_notification import OfficeNotification
 from app.models.permission import Permission
 from app.models.positive_example import PositiveExample
@@ -275,8 +281,14 @@ __all__ = [
     "MarketplaceProfile",
     "MarketplaceSkill",
     "MarketplaceChangeEvent",
+    "MarketplaceState",
+    "MarketplaceEvent",
+    "MarketplaceSelector",
     "MarketplacePlatform",
     "MarketplaceSkillDomain",
     "MarketplaceChangeType",
     "MarketplaceHealthStatus",
+    "MarketplaceEnvironment",
+    "MarketplaceStateKind",
+    "MarketplaceEventType",
 ]

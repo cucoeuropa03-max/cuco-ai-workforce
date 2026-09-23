@@ -50,17 +50,38 @@ supervised, L5 STOP_FOR_HUMAN.
 - Downloads: source / hash / type / size validation, controlled storage.
 - Uploads: only approved artifacts, hash + approval + scope + case validation.
 
-## Change detection
+## Digital Twin, Event Bus & Selector Registry
 
-`MarketplaceChangeEvent` records layout changes, missing buttons/fields, new
-validation steps, unexpected modals, MFA requirements and domain changes. A
-detected change stops execution and raises an alert.
+- **Digital Twin** (`MarketplaceState`) mirrors orders / returns / refunds /
+  disputes / messages / tracking / performance / penalties / status history.
+  The AI reads the twin; the browser refreshes it (no repeated querying).
+- **Event Bus** (`MarketplaceEvent`) publishes `OrderCreated`, `OrderUpdated`,
+  `RefundRequested`, `ReturnRequested`, `DisputeOpened/Updated`,
+  `MessageReceived`, `TrackingUpdated`, `PenaltyIssued`, `PerformanceChanged`,
+  `DeadlineReached` — each event is applied to the twin.
+- **Selector Registry** (`MarketplaceSelector`) — configuration-driven, versioned
+  selectors (prefer accessibility role / name / data attribute); a failed
+  selector raises a change alert.
+
+## Session pool, evidence, file exchange
+
+- **Session pool** — named sessions, one platform / agent / case; never the
+  default session.
+- **Evidence collector** — screenshots / downloads / PDF / images / messages /
+  tracking evidence, stored as references with hashes.
+- **File exchange** — CSV / Excel / PDF / ZIP / images, import validation and
+  hash verification.
+
+## Environment
+
+`MOCK` (default) | `SANDBOX` | `PRODUCTION` — configured in `marketplace.yaml`.
+Real marketplace domains/selectors are future configuration; the connection is
+Mock by default.
 
 ## Config
 
-`knowledge/config/marketplace.yaml` (profiles + skills + domains). The browser
-connection is Mock by default; real Miravia/AliExpress domains are listed for
-future configuration only.
+`knowledge/config/marketplace.yaml` (profiles + skills + environment) and
+`knowledge/config/marketplace_selectors.yaml` (versioned selectors).
 
 ## Endpoints
 

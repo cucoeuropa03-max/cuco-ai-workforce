@@ -729,6 +729,11 @@ def _seed_marketplace(db: Session) -> None:
                 enabled=True,
             ))
 
+    # Phase 11b: selector registry.
+    from app.services.marketplace_twin import SelectorRegistryService
+
+    SelectorRegistryService().register_all(db)
+
 
 def seed() -> None:
     now = datetime.now(timezone.utc)

@@ -5,6 +5,9 @@
 # governance layer). The browser connection is Mock by default — the real
 # Miravia/AliExpress domains are listed here as future configuration only.
 
+# Execution environment: MOCK | SANDBOX | PRODUCTION (default MOCK).
+environment: MOCK
+
 profiles:
   - platform: MIRAVIA
     profile_code: MIRAVIA_MAIN

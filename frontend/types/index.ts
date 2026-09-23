@@ -974,4 +974,41 @@ export interface MarketplaceDashboard {
   skills: number;
   change_alerts: number;
   platforms: string[];
+  environment: string;
+  twin_states: number;
+  sync_lag_seconds: number;
+}
+
+export interface MarketplaceTwinState {
+  id: number;
+  platform: string;
+  state_kind: string;
+  reference: string;
+  status: string | null;
+  payload: Record<string, unknown> | null;
+}
+
+export interface MarketplaceEvent {
+  id: number;
+  event_type: string;
+  platform: string;
+  aggregate_id: string | null;
+  processed: boolean;
+}
+
+export interface MarketplaceSelector {
+  id: number;
+  platform: string;
+  page: string;
+  selector_key: string;
+  version: string;
+  status: string;
+}
+
+export interface MarketplaceSession {
+  id: number;
+  session_code: string;
+  platform: string | null;
+  status: string;
+  case_id: number | null;
 }

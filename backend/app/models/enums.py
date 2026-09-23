@@ -684,6 +684,37 @@ class MarketplaceHealthStatus(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
+class MarketplaceEnvironment(str, Enum):
+    MOCK = "MOCK"
+    SANDBOX = "SANDBOX"
+    PRODUCTION = "PRODUCTION"
+
+
+class MarketplaceStateKind(str, Enum):
+    ORDER = "ORDER"
+    RETURN = "RETURN"
+    REFUND = "REFUND"
+    DISPUTE = "DISPUTE"
+    MESSAGE = "MESSAGE"
+    TRACKING = "TRACKING"
+    PERFORMANCE = "PERFORMANCE"
+    PENALTY = "PENALTY"
+
+
+class MarketplaceEventType(str, Enum):
+    ORDER_CREATED = "ORDER_CREATED"
+    ORDER_UPDATED = "ORDER_UPDATED"
+    REFUND_REQUESTED = "REFUND_REQUESTED"
+    RETURN_REQUESTED = "RETURN_REQUESTED"
+    DISPUTE_OPENED = "DISPUTE_OPENED"
+    DISPUTE_UPDATED = "DISPUTE_UPDATED"
+    MESSAGE_RECEIVED = "MESSAGE_RECEIVED"
+    TRACKING_UPDATED = "TRACKING_UPDATED"
+    PENALTY_ISSUED = "PENALTY_ISSUED"
+    PERFORMANCE_CHANGED = "PERFORMANCE_CHANGED"
+    DEADLINE_REACHED = "DEADLINE_REACHED"
+
+
 # ---------------------------------------------------------------------------
 # Phase 8 — LLM Intelligence Layer enums.
 # ---------------------------------------------------------------------------

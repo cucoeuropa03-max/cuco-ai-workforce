@@ -61,6 +61,10 @@ import type {
   MarketplaceSkill,
   MarketplaceChange,
   MarketplaceDashboard,
+  MarketplaceTwinState,
+  MarketplaceEvent,
+  MarketplaceSelector,
+  MarketplaceSession,
 } from "@/types";
 
 const API_BASE_URL =
@@ -453,4 +457,23 @@ export function listMarketplaceChanges() {
 }
 export function getMarketplaceDashboard() {
   return api.get<MarketplaceDashboard>("/api/v1/marketplace/dashboard");
+}
+
+export function listTwinStates(params?: { platform?: string; state_kind?: string }) {
+  const q = params
+    ? `?${Object.entries(params).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&")}`
+    : "";
+  return api.get<MarketplaceTwinState[]>(`/api/v1/marketplace/twin${q}`);
+}
+export function listMarketplaceEvents() {
+  return api.get<MarketplaceEvent[]>("/api/v1/marketplace/events");
+}
+export function listMarketplaceSelectors() {
+  return api.get<MarketplaceSelector[]>("/api/v1/marketplace/selectors");
+}
+export function listMarketplaceSessions() {
+  return api.get<MarketplaceSession[]>("/api/v1/marketplace/sessions");
+}
+export function getMarketplaceEnvironment() {
+  return api.get<{ environment: string }>("/api/v1/marketplace/environment");
 }

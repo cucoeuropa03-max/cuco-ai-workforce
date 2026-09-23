@@ -1,0 +1,56 @@
+# Selector Registry (Phase 11) — configuration-driven, versioned selectors.
+#
+# Selectors are NOT hardcoded in business logic. They prefer accessibility role /
+# accessible name / data attributes over coordinates, order, nth-child, color or
+# icon appearance. These are DEMO selectors for the Mock marketplace; real
+# selectors are verified against the live platform before PRODUCTION mode.
+
+selectors:
+  - platform: MIRAVIA
+    page: ORDER_DETAIL
+    selector_key: order_reference
+    selector_value: "[data-testid='order-reference']"
+    version: "1"
+    status: ACTIVE
+  - platform: MIRAVIA
+    page: ORDER_DETAIL
+    selector_key: order_status
+    selector_value: "[data-testid='order-status']"
+    version: "1"
+    status: ACTIVE
+  - platform: MIRAVIA
+    page: DISPUTE
+    selector_key: submit_button
+    selector_value: "button[role='button'][name='submit']"
+    version: "1"
+    status: ACTIVE
+  - platform: MIRAVIA
+    page: RETURN
+    selector_key: return_form
+    selector_value: "form[data-testid='return-form']"
+    version: "1"
+    status: ACTIVE
+  - platform: ALIEXPRESS
+    page: ORDER_DETAIL
+    selector_key: order_reference
+    selector_value: "[data-testid='order-reference']"
+    version: "1"
+    status: ACTIVE
+  - platform: ALIEXPRESS
+    page: ORDER_DETAIL
+    selector_key: order_status
+    selector_value: "[data-testid='order-status']"
+    version: "1"
+    status: ACTIVE
+  - platform: ALIEXPRESS
+    page: DISPUTE
+    selector_key: submit_button
+    selector_value: "button[role='button'][name='submit']"
+    version: "1"
+    status: ACTIVE
+  - platform: ALIEXPRESS
+    page: DISPUTE
+    selector_key: evidence_upload
+    selector_value: "input[data-testid='evidence-upload']"
+    version: "1"
+    status: ACTIVE
