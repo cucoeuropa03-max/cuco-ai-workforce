@@ -38,12 +38,6 @@ function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function compactJson(data: Record<string, unknown> | null): string {
-  if (!data) return "—";
-  const s = JSON.stringify(data);
-  return s.length > 70 ? `${s.slice(0, 70)}…` : s;
-}
-
 export default function ApprovalDetailPage() {
   const { id } = useParams<{ id: string }>();
   const approvalId = Number(id);

@@ -114,19 +114,6 @@ export default function CaseDetailPage() {
     };
   }, [caseId, reloadKey]);
 
-  if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
-  if (error)
-    return (
-      <div className="p-6 text-red-600">
-        {t("common.error")}: {error}
-      </div>
-    );
-  if (!caseData) return <div className="p-6 text-slate-500">{t("caseDetail.notFound")}</div>;
-
-  const timeline = [...audit].reverse();
-  const allowed = CASE_TRANSITIONS[caseData.status];
-  const canClose = allowed.includes("CLOSED");
-
   useEffect(() => {
     if (!caseId) return;
     let cancelled = false;
@@ -157,6 +144,31 @@ export default function CaseDetailPage() {
       cancelled = true;
     };
   }, [caseId, reloadKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listAgents({ limit: 200 })
+      .then((res) => {
+        if (!cancelled) setAgents(res.items);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) return <div className="p-6 text-slate-500">{t("common.loading")}</div>;
+  if (error)
+    return (
+      <div className="p-6 text-red-600">
+        {t("common.error")}: {error}
+      </div>
+    );
+  if (!caseData) return <div className="p-6 text-slate-500">{t("caseDetail.notFound")}</div>;
+
+  const timeline = [...audit].reverse();
+  const allowed = CASE_TRANSITIONS[caseData.status];
+  const canClose = allowed.includes("CLOSED");
 
   async function handleStartWorkflow() {
     setWfLoading(true);
@@ -216,18 +228,6 @@ export default function CaseDetailPage() {
       setActionLoading(false);
     }
   }
-
-  useEffect(() => {
-    let cancelled = false;
-    listAgents({ limit: 200 })
-      .then((res) => {
-        if (!cancelled) setAgents(res.items);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   async function handleEdit(values: CaseCreateInput) {
     setActionLoading(true);

@@ -31,7 +31,6 @@ import type {
   KnowledgeChangeProposalListResponse,
   AgentLearningProfile,
   Permission,
-  Recommendation,
   Task,
   TaskCreateInput,
   TaskListResponse,

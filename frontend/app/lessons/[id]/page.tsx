@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import Badge from "@/components/common/Badge";
 import { useI18n } from "@/components/i18n/I18nProvider";
 import { approveLessonForProposal, getLesson, rejectLesson, triageLesson } from "@/lib/api";
-import { formatDate, lessonStatusTone, riskTone } from "@/lib/format";
+import { lessonStatusTone, riskTone } from "@/lib/format";
 import type { Lesson } from "@/types";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
