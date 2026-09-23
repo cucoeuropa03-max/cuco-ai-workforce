@@ -81,6 +81,18 @@ class Settings(BaseSettings):
     EMAIL_FROM: str = ""
     INTERNAL_MODE: str = "MOCK"
 
+    # Execution Governance Layer (Phase 10). Browser agent is Mock by default;
+    # a real agent-browser connection is never enabled without explicit approval.
+    BROWSER_AGENT_MODE: str = "MOCK"
+    BROWSER_PROFILE_ROOT: str = "C:/AI/BrowserProfiles"
+    BROWSER_ARTIFACT_ROOT: str = "C:/AI/BrowserArtifacts"
+    BROWSER_DOWNLOAD_ROOT: str = "C:/AI/BrowserDownloads"
+    BROWSER_STATE_ENCRYPTION_KEY: str = ""
+    BROWSER_SESSION_TIMEOUT_MINUTES: int = 30
+    BROWSER_MAX_CONCURRENT_SESSIONS: int = 2
+    BROWSER_DEFAULT_HEADED: bool = True
+    BROWSER_PROFILE_REUSE: bool = False
+
     # Integrations (reserved for future phases — not used in Phase 0)
     WEKNORA_URL: str = ""
     CUMORA_URL: str = ""

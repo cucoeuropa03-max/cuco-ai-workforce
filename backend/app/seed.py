@@ -663,6 +663,73 @@ def _seed_human_hub(db: Session, now: datetime) -> None:
             db.add(ChannelConfiguration(channel_code=ch, mode="MOCK", enabled=True, status="ACTIVE"))
 
 
+def _seed_execution(db: Session) -> None:
+    """Phase 10: load execution action registry + domain whitelist from YAML."""
+    from app.models.browser_domain_policy import BrowserDomainPolicy
+    from app.models.enums import (
+        ExecutionChannel, ExecutionDomain, ExecutionMaturityLevel, OperationType, RiskLevel,
+    )
+    from app.models.execution_action_definition import ExecutionActionDefinition
+    from app.services.execution_config import actions_config, allowed_domains
+
+    if db.scalar(select(func.count()).select_from(ExecutionActionDefinition)) == 0:
+        for spec in actions_config():
+            db.add(ExecutionActionDefinition(
+                action_code=spec["action_code"],
+                display_name=spec.get("display_name", spec["action_code"]),
+                domain=ExecutionDomain(spec.get("domain", "GENERAL")),
+                channel=ExecutionChannel(spec.get("channel", "BROWSER")),
+                operation_type=OperationType(spec.get("operation_type", "READ")),
+                risk_level=RiskLevel(spec.get("risk_level", "L1")),
+                minimum_maturity_level=ExecutionMaturityLevel(
+                    spec.get("minimum_maturity_level", "LEVEL_1_OBSERVE")),
+                approval_required=spec.get("approval_required", False),
+                approval_type=spec.get("approval_type"),
+                final_human_confirmation=spec.get("final_human_confirmation", False),
+                dry_run_required=spec.get("dry_run_required", False),
+                snapshot_required=spec.get("snapshot_required", False),
+                verification_required=spec.get("verification_required", False),
+                reversible=spec.get("reversible", True),
+                compensating_action_code=spec.get("compensating_action_code"),
+                allowed_execution_modes=spec.get("allowed_execution_modes", ["MOCK"]),
+                allowed_agents=spec.get("allowed_agents"),
+                enabled=True,
+            ))
+
+    if db.scalar(select(func.count()).select_from(BrowserDomainPolicy)) == 0:
+        for domain in allowed_domains():
+            db.add(BrowserDomainPolicy(domain=domain, allowed=True, category="TEST"))
+
+
+def _seed_marketplace(db: Session) -> None:
+    """Phase 11: load marketplace profiles + skills from YAML."""
+    from app.models.enums import MarketplacePlatform, MarketplaceSkillDomain
+    from app.models.marketplace_profile import MarketplaceProfile
+    from app.models.marketplace_skill import MarketplaceSkill
+    from app.services.marketplace_service import _marketplace_config
+
+    cfg = _marketplace_config()
+    if db.scalar(select(func.count()).select_from(MarketplaceProfile)) == 0:
+        for spec in cfg.get("profiles", []):
+            db.add(MarketplaceProfile(
+                platform=MarketplacePlatform(spec["platform"]),
+                profile_code=spec["profile_code"],
+                allowed_actions=spec.get("allowed_actions"),
+                allowed_domains=spec.get("allowed_domains"),
+                status=spec.get("status", "ACTIVE"),
+            ))
+    if db.scalar(select(func.count()).select_from(MarketplaceSkill)) == 0:
+        for spec in cfg.get("skills", []):
+            db.add(MarketplaceSkill(
+                skill_code=spec["skill_code"],
+                platform=MarketplacePlatform(spec["platform"]),
+                domain=MarketplaceSkillDomain(spec.get("domain", "ORDER")),
+                action_code=spec["action_code"],
+                description=spec.get("description"),
+                enabled=True,
+            ))
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -683,9 +750,11 @@ def seed() -> None:
         _seed_learning(db, now)
         _seed_llm(db, now)
         _seed_human_hub(db, now)
+        _seed_execution(db)
+        _seed_marketplace(db)
         db.commit()
 
-    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer and Human Interaction Hub.")
+    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer, Human Interaction Hub, Execution Governance and Marketplace Interaction Layers.")
 
 
 if __name__ == "__main__":

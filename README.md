@@ -4,15 +4,14 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 9 — Human Interaction Hub.** The system has a Case →
-> Task → Audit Log workflow, an AI-employee organization, an approval/governance
-> layer, a knowledge layer (WeKnora, Mock by default), a rule-based workflow
-> engine, a controlled-learning loop, a Cumora-backed Agent Office, a governed
-> LLM layer (Claude + DeepSeek + Mock), and a Human Interaction Hub (DingTalk /
-> WhatsApp / Teams / Email / Internal, all Mock by default). Human channels only
-> notify and carry human decisions back to the engines — they never execute.
-> No production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
-> governance rules.
+> **Current status: Phase 11 — Marketplace Interaction Layer.** The system has a
+> Case → Task → Audit workflow, an AI-employee organization, an approval /
+> governance layer, WeKnora knowledge, a rule-based workflow engine, a
+> controlled-learning loop, a Cumora Agent Office, a governed LLM layer, a Human
+> Interaction Hub, an Execution Governance Layer, and a browser-first Marketplace
+> Interaction Layer (Miravia + AliExpress, Mock by default). Every marketplace
+> operation routes through Execution Governance. No real marketplace connection
+> and no auto-execution. See [CLAUDE.md](CLAUDE.md) for governance rules.
 
 ---
 
@@ -278,6 +277,48 @@ API: `GET /api/v1/human-hub/channels|users|notifications|inbound-events`,
 `POST /api/v1/human-hub/conversations[...]`.
 
 UI: `/human-hub`.
+
+## Execution Governance Layer (Phase 10)
+
+A unified, strict, auditable, revocable governance system for every future
+execution channel (Browser / API / File / Desktop / Odoo) — **Mock by default**
+(`BROWSER_AGENT_MODE=MOCK`), no real marketplace connection.
+
+- **Execution maturity levels** — `LEVEL_0_DISABLED → LEVEL_5_AUTONOMOUS_LOW_RISK`
+  (all agents start at `LEVEL_1_OBSERVE`, promoted one level at a time by a human).
+- **Action registry** — 45+ governed actions loaded from
+  `knowledge/config/execution_actions.yaml`.
+- **Risk + policy engines** — risk escalates only; a 23-step policy check blocks
+  any violation.
+- **Full execution chain** — request → plan → dry run → approval → one-time token
+  → execution → verification → audit.
+- **Browser agent adapter** — deterministic Mock + honest agent-browser stub +
+  enumerated-command builder (never free-form shell).
+
+See [docs/execution_governance.md](docs/execution_governance.md).
+
+API: `GET /api/v1/execution/actions`, `POST /api/v1/execution/requests[...]`,
+`GET /api/v1/execution/dashboard`, `GET /api/v1/browser/health|sessions`.
+
+UI: `/execution`.
+
+## Marketplace Interaction Layer (Phase 11)
+
+Browser-first interaction with **Miravia** and **AliExpress** — Mock by default.
+Every operation routes through the Execution Governance layer (no bypass).
+
+- **Marketplace profiles** — `MIRAVIA_MAIN` / `ALIEXPRESS_MAIN`.
+- **Marketplace skills** — reusable structured tasks mapped to governed actions
+  (Search/Open Order, Dispute, Messages, Download/Upload Evidence, Draft Reply).
+- **Change detection** — page layout / missing button / MFA / domain alerts.
+- **Evidence collection + read-only replay + health monitoring**.
+
+See [docs/marketplace_interaction.md](docs/marketplace_interaction.md).
+
+API: `GET /api/v1/marketplace/profiles|skills|changes|dashboard`,
+`POST /api/v1/marketplace/skills/{code}/invoke`.
+
+UI: `/marketplace`.
 
 ## Folders
 

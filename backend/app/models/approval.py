@@ -15,7 +15,7 @@ class Approval(BaseModel):
         String(50), unique=True, nullable=False, index=True
     )
     approval_type: Mapped[ApprovalType] = mapped_column(
-        Enum(ApprovalType, native_enum=False, length=30), nullable=False
+        Enum(ApprovalType, native_enum=False, length=40), nullable=False
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)

@@ -11,6 +11,7 @@ from app.api.endpoints import (
     dashboard,
     dashboard_v1,
     employees,
+    execution,
     health,
     human_hub,
     integrations_weknora,
@@ -22,6 +23,7 @@ from app.api.endpoints import (
     lessons,
     llm,
     llm_cases,
+    marketplace,
     outbox,
     settings,
     sla,
@@ -68,4 +70,8 @@ api_v1.include_router(llm.router)
 api_v1.include_router(llm_cases.router)
 # Phase 9: Human Interaction Hub.
 api_v1.include_router(human_hub.router)
+# Phase 10: Execution Governance Layer.
+api_v1.include_router(execution.router)
+# Phase 11: Marketplace Interaction Layer.
+api_v1.include_router(marketplace.router)
 api_router.include_router(api_v1)

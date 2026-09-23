@@ -108,6 +108,43 @@ tasks, knowledge, learning) and integrate with external systems.
   frontend.
 - **After changing channel routing / escalation rules**, run the regression suite.
 
+## Execution Governance (Phase 10) rules
+
+- **No AI employee may execute an unregistered action** (`RULE-EXECUTION-001`).
+- **Every execution must be bound** to Case + Agent + Action + Policy + Plan +
+  Risk + Audit.
+- **L4 actions require human approval**; **L5 actions require human final
+  confirmation** — the agent prepares the page but never completes the final click.
+- **Approval binds a specific plan** — any critical change (amount, currency,
+  order, action, upload hash, plan step) invalidates the approval and token.
+- **The browser agent never expands its own scope or changes the URL whitelist.**
+- **Never touch passwords, API keys, cards, or verification codes.**
+- **Stop immediately on MFA / Captcha / page-identity / order / amount mismatch.**
+- **Never mark an unverified result SUCCESS**; verification is mandatory.
+- **Browser session and auth state are secrets** — never in git, logs, Cumora,
+  or LLM prompts.
+- **The LLM never emits a final shell command** — only the deterministic
+  CommandBuilder (enumerated steps) produces commands.
+- **Browser agent is Mock by default**; a real agent-browser / marketplace
+  connection is never enabled without explicit approval.
+- **After changing the router, policy, risk rules, or actions**, run the
+  regression suite.
+
+## Marketplace Interaction (Phase 11) rules
+
+- **Execution Governance is the sole authority** — the marketplace layer never
+  executes an action directly; every operation routes through the action
+  registry, risk, policy, plan, dry-run, approval and token.
+- **Browser-first**; API connectors are secondary (verification / lookups only).
+- **No platform-specific workflow logic** — skills are generic, mapped to actions.
+- **Stop on MFA / OTP / Captcha** — never attempt bypass.
+- **Domain whitelist** — a redirect outside the whitelist stops immediately.
+- **Skills create structured tasks, never execute.**
+- **Browser connection is Mock by default** — no real Miravia/AliExpress login,
+  cookie, or production data.
+- **After changing skills, profiles, or the marketplace config**, run the
+  regression suite.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -121,9 +158,8 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 9 — Human Interaction Hub.** Phases 0–8 are complete. The hub connects
-the AI workforce to humans over DingTalk / WhatsApp / Teams / Email / Internal
-notifications — all Mock by default. Human channels never execute actions; every
-decision returns to the Approval / Task / Workflow engines and nothing bypasses
-governance. No production integrations (Miravia, AliExpress, Odoo, DingTalk) and
-no auto-execution remain in force.
+**Phase 11 — Marketplace Interaction Layer.** Phases 0–10 are complete. The
+marketplace layer is browser-first and Mock by default; every operation routes
+through the Execution Governance layer (no bypass). No real Miravia/AliExpress
+connection, no production account/cookie, no auto-execution. See
+`docs/marketplace_interaction.md`.

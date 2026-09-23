@@ -56,6 +56,21 @@ from app.models.enums import (
     HumanNotificationCategory,
     HumanRole,
     NotificationPriority,
+    BrowserAgentMode,
+    BrowserSessionStatus,
+    DryRunStatus,
+    ExecutionChannel,
+    ExecutionDomain,
+    ExecutionMaturityLevel,
+    ExecutionRequestStatus,
+    ExecutionStepType,
+    ExecutionTokenStatus,
+    OperationType,
+    VerificationStatus,
+    MarketplacePlatform,
+    MarketplaceSkillDomain,
+    MarketplaceChangeType,
+    MarketplaceHealthStatus,
     MessageType,
     NotificationSeverity,
     NotificationType,
@@ -76,12 +91,25 @@ from app.models.agent_learning_profile import AgentLearningProfile
 from app.models.agent_model_policy import AgentModelPolicy
 from app.models.case_discussion import CaseDiscussion, DiscussionMessage
 from app.models.case_room import CaseRoom
+from app.models.browser_command_record import BrowserCommandRecord
+from app.models.browser_domain_policy import BrowserDomainPolicy
+from app.models.browser_profile_reference import BrowserProfileReference
+from app.models.browser_session import BrowserSession
 from app.models.channel_configuration import ChannelConfiguration
 from app.models.channel_delivery import ChannelDelivery
 from app.models.channel_inbound_event import ChannelInboundEvent
 from app.models.cumora_channel_mapping import CumoraChannelMapping
 from app.models.cumora_webhook_event import CumoraWebhookEvent
 from app.models.evidence import Evidence
+from app.models.execution_action_definition import ExecutionActionDefinition
+from app.models.execution_artifact import ExecutionArtifact
+from app.models.execution_lock import ExecutionLock
+from app.models.execution_plan import ExecutionPlan, ExecutionPlanStep
+from app.models.execution_policy_decision import ExecutionPolicyDecision
+from app.models.execution_replay_record import ExecutionReplayRecord
+from app.models.execution_request import ExecutionRequest
+from app.models.execution_token import OneTimeExecutionToken
+from app.models.execution_verification import ExecutionVerification
 from app.models.human_channel_identity import HumanChannelIdentity
 from app.models.human_notification import HumanNotification
 from app.models.human_user import HumanUser
@@ -101,6 +129,9 @@ from app.models.llm_provider_configuration import LLMProviderConfiguration
 from app.models.llm_safety_event import LLMSafetyEvent
 from app.models.llm_trace import LLMTrace
 from app.models.llm_usage_record import LLMUsageRecord
+from app.models.marketplace_change_event import MarketplaceChangeEvent
+from app.models.marketplace_profile import MarketplaceProfile
+from app.models.marketplace_skill import MarketplaceSkill
 from app.models.office_notification import OfficeNotification
 from app.models.permission import Permission
 from app.models.positive_example import PositiveExample
@@ -216,4 +247,36 @@ __all__ = [
     "HumanNotificationCategory",
     "ChannelDeliveryStatus",
     "ChannelInboundAction",
+    "ExecutionActionDefinition",
+    "ExecutionRequest",
+    "ExecutionPlan",
+    "ExecutionPlanStep",
+    "ExecutionPolicyDecision",
+    "ExecutionArtifact",
+    "ExecutionVerification",
+    "OneTimeExecutionToken",
+    "BrowserSession",
+    "BrowserProfileReference",
+    "BrowserCommandRecord",
+    "ExecutionReplayRecord",
+    "ExecutionLock",
+    "BrowserDomainPolicy",
+    "ExecutionMaturityLevel",
+    "ExecutionRequestStatus",
+    "ExecutionDomain",
+    "ExecutionChannel",
+    "OperationType",
+    "ExecutionStepType",
+    "DryRunStatus",
+    "BrowserSessionStatus",
+    "ExecutionTokenStatus",
+    "VerificationStatus",
+    "BrowserAgentMode",
+    "MarketplaceProfile",
+    "MarketplaceSkill",
+    "MarketplaceChangeEvent",
+    "MarketplacePlatform",
+    "MarketplaceSkillDomain",
+    "MarketplaceChangeType",
+    "MarketplaceHealthStatus",
 ]

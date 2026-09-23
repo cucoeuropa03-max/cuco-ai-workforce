@@ -27,6 +27,8 @@ export const zh = {
     settings: "设置",
     llmOperations: "LLM 运营",
     humanHub: "人工交互中心",
+    execution: "执行治理",
+    marketplace: "电商平台",
   },
   pages: {
     dashboard: { title: "仪表盘", description: "案件、任务、AI 员工与最近活动概览。" },

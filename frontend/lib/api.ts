@@ -52,6 +52,15 @@ import type {
   HumanUser,
   HumanNotification,
   ChannelInboundEvent,
+  ExecutionRequest,
+  ExecutionAction,
+  ExecutionDashboard,
+  BrowserHealth,
+  BrowserSession,
+  MarketplaceProfile,
+  MarketplaceSkill,
+  MarketplaceChange,
+  MarketplaceDashboard,
 } from "@/types";
 
 const API_BASE_URL =
@@ -410,4 +419,38 @@ export function listHumanNotifications() {
 }
 export function listHumanInboundEvents() {
   return api.get<ChannelInboundEvent[]>("/api/v1/human-hub/inbound-events");
+}
+
+// ---- Phase 10: Execution Governance Layer ----
+export function listExecutionActions() {
+  return api.get<ExecutionAction[]>("/api/v1/execution/actions");
+}
+export function listExecutionRequests() {
+  return api.get<ExecutionRequest[]>("/api/v1/execution/requests");
+}
+export function getExecutionRequest(id: number) {
+  return api.get<ExecutionRequest>(`/api/v1/execution/requests/${id}`);
+}
+export function getExecutionDashboard() {
+  return api.get<ExecutionDashboard>("/api/v1/execution/dashboard");
+}
+export function getBrowserHealth() {
+  return api.get<BrowserHealth>("/api/v1/browser/health");
+}
+export function listBrowserSessions() {
+  return api.get<BrowserSession[]>("/api/v1/browser/sessions");
+}
+
+// ---- Phase 11: Marketplace Interaction Layer ----
+export function listMarketplaceProfiles() {
+  return api.get<MarketplaceProfile[]>("/api/v1/marketplace/profiles");
+}
+export function listMarketplaceSkills() {
+  return api.get<MarketplaceSkill[]>("/api/v1/marketplace/skills");
+}
+export function listMarketplaceChanges() {
+  return api.get<MarketplaceChange[]>("/api/v1/marketplace/changes");
+}
+export function getMarketplaceDashboard() {
+  return api.get<MarketplaceDashboard>("/api/v1/marketplace/dashboard");
 }

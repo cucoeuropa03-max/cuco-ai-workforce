@@ -17,6 +17,8 @@ const NAV_ITEMS = [
   { href: "/learning", key: "learning", icon: "✎" },
   { href: "/llm-operations", key: "llmOperations", icon: "✦" },
   { href: "/human-hub", key: "humanHub", icon: "☏" },
+  { href: "/execution", key: "execution", icon: "▣" },
+  { href: "/marketplace", key: "marketplace", icon: "▤" },
   { href: "/settings", key: "settings", icon: "⚙" },
 ];
 

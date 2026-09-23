@@ -898,3 +898,80 @@ export interface ChannelInboundEvent {
   received_at: string;
   status: string;
 }
+
+// ---- Phase 10: Execution Governance Layer ----
+export interface ExecutionRequest {
+  id: number;
+  execution_number: string;
+  action_code: string;
+  status: string;
+  risk_level: string;
+  decision_reason: string | null;
+}
+
+export interface ExecutionAction {
+  id: number;
+  action_code: string;
+  display_name: string;
+  domain: string;
+  channel: string;
+  operation_type: string;
+  risk_level: string;
+  approval_required: boolean;
+  final_human_confirmation: boolean;
+  enabled: boolean;
+}
+
+export interface ExecutionDashboard {
+  requests_total: number;
+  by_status: Record<string, number>;
+}
+
+export interface BrowserHealth {
+  mode: string;
+  available: boolean;
+  healthy: boolean;
+  installed: boolean;
+  message: string | null;
+}
+
+export interface BrowserSession {
+  id: number;
+  session_code: string;
+  status: string;
+  agent_id: number | null;
+  case_id: number | null;
+}
+
+// ---- Phase 11: Marketplace Interaction Layer ----
+export interface MarketplaceProfile {
+  platform: string;
+  profile_code: string;
+  status: string;
+  allowed_actions: string[] | null;
+  allowed_domains: string[] | null;
+}
+
+export interface MarketplaceSkill {
+  skill_code: string;
+  platform: string;
+  domain: string;
+  action_code: string;
+  description: string | null;
+  enabled: boolean;
+}
+
+export interface MarketplaceChange {
+  id: number;
+  platform: string;
+  change_type: string;
+  description: string;
+  severity: string;
+}
+
+export interface MarketplaceDashboard {
+  profiles: number;
+  skills: number;
+  change_alerts: number;
+  platforms: string[];
+}

@@ -1,0 +1,112 @@
+# Marketplace Interaction Layer (Phase 11) — platform abstraction.
+#
+# Profiles and skills are generic: no platform-specific workflow logic is
+# hardcoded. Skills map to Phase 10 execution actions (which route through the
+# governance layer). The browser connection is Mock by default — the real
+# Miravia/AliExpress domains are listed here as future configuration only.
+
+profiles:
+  - platform: MIRAVIA
+    profile_code: MIRAVIA_MAIN
+    allowed_actions: [VIEW_ORDER, DOWNLOAD_ATTACHMENT, UPLOAD_EVIDENCE, CREATE_DRAFT_REPLY]
+    allowed_domains: [localhost, mock-marketplace.local]
+    status: ACTIVE
+  - platform: ALIEXPRESS
+    profile_code: ALIEXPRESS_MAIN
+    allowed_actions: [VIEW_ORDER, DOWNLOAD_ATTACHMENT, UPLOAD_EVIDENCE, CREATE_DRAFT_REPLY]
+    allowed_domains: [localhost, mock-marketplace.local]
+    status: ACTIVE
+
+# Marketplace skills — reusable, structured tasks (never direct execution).
+# Each skill maps to a registered execution action.
+skills:
+  - skill_code: MIRAVIA_SEARCH_ORDER
+    platform: MIRAVIA
+    domain: ORDER
+    action_code: VIEW_ORDER
+    description: Search for an order by reference.
+  - skill_code: MIRAVIA_OPEN_ORDER
+    platform: MIRAVIA
+    domain: ORDER
+    action_code: VIEW_ORDER
+    description: Open an order detail page.
+  - skill_code: MIRAVIA_OPEN_RETURN
+    platform: MIRAVIA
+    domain: RETURN
+    action_code: VIEW_RETURN_CASE
+    description: Open a return case.
+  - skill_code: MIRAVIA_OPEN_REFUND
+    platform: MIRAVIA
+    domain: REFUND
+    action_code: VIEW_REFUND_CASE
+    description: Open a refund case.
+  - skill_code: MIRAVIA_OPEN_DISPUTE
+    platform: MIRAVIA
+    domain: DISPUTE
+    action_code: VIEW_DISPUTE_CASE
+    description: Open a dispute case.
+  - skill_code: MIRAVIA_OPEN_MESSAGES
+    platform: MIRAVIA
+    domain: MESSAGE
+    action_code: VIEW_MESSAGE_THREAD
+    description: Open the message thread.
+  - skill_code: MIRAVIA_DOWNLOAD_EVIDENCE
+    platform: MIRAVIA
+    domain: EVIDENCE
+    action_code: DOWNLOAD_ATTACHMENT
+    description: Download an evidence attachment.
+  - skill_code: MIRAVIA_DOWNLOAD_IMAGES
+    platform: MIRAVIA
+    domain: EVIDENCE
+    action_code: DOWNLOAD_IMAGE
+    description: Download evidence images.
+  - skill_code: MIRAVIA_DOWNLOAD_PDF
+    platform: MIRAVIA
+    domain: EVIDENCE
+    action_code: DOWNLOAD_PDF
+    description: Download an evidence PDF.
+  - skill_code: MIRAVIA_UPLOAD_EVIDENCE
+    platform: MIRAVIA
+    domain: EVIDENCE
+    action_code: UPLOAD_EVIDENCE
+    description: Upload approved evidence.
+  - skill_code: MIRAVIA_CREATE_DRAFT_REPLY
+    platform: MIRAVIA
+    domain: DRAFT
+    action_code: CREATE_DRAFT_REPLY
+    description: Create a draft reply.
+  - skill_code: ALIEXPRESS_SEARCH_ORDER
+    platform: ALIEXPRESS
+    domain: ORDER
+    action_code: VIEW_ORDER
+    description: Search for an order by reference.
+  - skill_code: ALIEXPRESS_OPEN_ORDER
+    platform: ALIEXPRESS
+    domain: ORDER
+    action_code: VIEW_ORDER
+    description: Open an order detail page.
+  - skill_code: ALIEXPRESS_OPEN_DISPUTE
+    platform: ALIEXPRESS
+    domain: DISPUTE
+    action_code: VIEW_DISPUTE_CASE
+    description: Open a dispute case.
+  - skill_code: ALIEXPRESS_OPEN_MESSAGES
+    platform: ALIEXPRESS
+    domain: MESSAGE
+    action_code: VIEW_MESSAGE_THREAD
+    description: Open the message thread.
+  - skill_code: ALIEXPRESS_DOWNLOAD_EVIDENCE
+    platform: ALIEXPRESS
+    domain: EVIDENCE
+    action_code: DOWNLOAD_ATTACHMENT
+    description: Download an evidence attachment.
+  - skill_code: ALIEXPRESS_UPLOAD_EVIDENCE
+    platform: ALIEXPRESS
+    domain: EVIDENCE
+    action_code: UPLOAD_EVIDENCE
+    description: Upload approved evidence.
+  - skill_code: ALIEXPRESS_CREATE_DRAFT_REPLY
+    platform: ALIEXPRESS
+    domain: DRAFT
+    action_code: CREATE_DRAFT_REPLY
+    description: Create a draft reply.
