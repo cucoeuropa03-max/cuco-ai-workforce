@@ -40,6 +40,19 @@ import type {
   Workflow,
   WorkflowDetail,
   WorkflowListResponse,
+  LLMProvider,
+  LLMModel,
+  RoutingPolicy,
+  PromptTemplate,
+  LLMTrace,
+  LLMUsageRecord,
+  LLMUsageSummary,
+  LLMSafetyEvent,
+  LLMHealthSummary,
+  HumanChannel,
+  HumanUser,
+  HumanNotification,
+  ChannelInboundEvent,
 } from "@/types";
 
 const API_BASE_URL =
@@ -348,4 +361,54 @@ export function getIntegrationHealth() {
 }
 export function listOutboxEvents(params?: Record<string, QueryValue>) {
   return api.get<{ items: unknown[]; total: number }>(`/api/v1/integration-outbox${buildQuery(params)}`);
+}
+
+// ---- Phase 8: LLM Intelligence Layer ----
+export function listLlmProviders() {
+  return api.get<LLMProvider[]>("/api/v1/llm/providers");
+}
+export function getLlmHealth() {
+  return api.get<LLMHealthSummary>("/api/v1/llm/health");
+}
+export function testLlmProvider(provider: string) {
+  return api.post<LLMProvider>(`/api/v1/llm/providers/${provider}/test`);
+}
+export function listLlmModels() {
+  return api.get<LLMModel[]>("/api/v1/llm/models");
+}
+export function refreshLlmModels(provider?: string) {
+  const q = provider ? `?provider=${encodeURIComponent(provider)}` : "";
+  return api.post<{ providers: unknown[] }>(`/api/v1/llm/models/refresh${q}`);
+}
+export function listRoutingPolicies() {
+  return api.get<RoutingPolicy[]>("/api/v1/llm/routing-policies");
+}
+export function listPromptTemplates() {
+  return api.get<PromptTemplate[]>("/api/v1/llm/prompt-templates");
+}
+export function listLlmTraces() {
+  return api.get<LLMTrace[]>("/api/v1/llm/traces?limit=50");
+}
+export function listLlmUsage() {
+  return api.get<LLMUsageRecord[]>("/api/v1/llm/usage?limit=50");
+}
+export function getLlmUsageSummary() {
+  return api.get<LLMUsageSummary>("/api/v1/llm/usage-summary");
+}
+export function listLlmSafetyEvents() {
+  return api.get<LLMSafetyEvent[]>("/api/v1/llm/safety-events?limit=50");
+}
+
+// ---- Phase 9: Human Interaction Hub ----
+export function listHumanChannels() {
+  return api.get<HumanChannel[]>("/api/v1/human-hub/channels");
+}
+export function listHumanUsers() {
+  return api.get<HumanUser[]>("/api/v1/human-hub/users");
+}
+export function listHumanNotifications() {
+  return api.get<HumanNotification[]>("/api/v1/human-hub/notifications");
+}
+export function listHumanInboundEvents() {
+  return api.get<ChannelInboundEvent[]>("/api/v1/human-hub/inbound-events");
 }

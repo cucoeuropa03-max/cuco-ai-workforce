@@ -1,0 +1,29 @@
+# Human Interaction Hub — channel routing & escalation rules (Phase 9).
+#
+# These rules are configuration, never hardcoded in business logic. A channel
+# only ever NOTIFIES a human; it never executes a business action.
+
+# Channels that receive a notification by default, per category.
+default_channels:
+  approval: [internal, email]
+  task: [internal, email]
+  knowledge: [internal, email]
+  escalation: [internal]
+  alert: [internal]
+  report: [email, internal]
+
+# Risk-level escalation: higher-risk items fan out to more urgent channels.
+escalation:
+  L1: [internal]
+  L2: [internal]
+  L3: [internal, email]
+  L4: [whatsapp, teams, internal]
+  L5: [whatsapp, teams, dingtalk, email, internal]
+
+# Priority ordering (lowest to highest) — used to clamp/compare.
+priority_order:
+  - INFO
+  - LOW
+  - MEDIUM
+  - HIGH
+  - CRITICAL

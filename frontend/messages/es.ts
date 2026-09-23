@@ -27,6 +27,8 @@ export const es: Translations = {
     knowledge: "Conocimiento",
     learning: "Aprendizaje",
     settings: "Configuración",
+    llmOperations: "Operaciones LLM",
+    humanHub: "Centro Humano",
   },
   pages: {
     dashboard: { title: "Panel", description: "Resumen de casos, tareas, empleados IA y actividad reciente." },

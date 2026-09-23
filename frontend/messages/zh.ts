@@ -25,6 +25,8 @@ export const zh = {
     knowledge: "知识",
     learning: "学习",
     settings: "设置",
+    llmOperations: "LLM 运营",
+    humanHub: "人工交互中心",
   },
   pages: {
     dashboard: { title: "仪表盘", description: "案件、任务、AI 员工与最近活动概览。" },

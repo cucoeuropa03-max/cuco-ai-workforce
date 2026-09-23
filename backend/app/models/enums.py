@@ -364,6 +364,8 @@ class DiscussionThreadType(str, Enum):
     LESSON = "LESSON"
     HUMAN_REVIEW = "HUMAN_REVIEW"
     SYSTEM = "SYSTEM"
+    TASK = "TASK"
+    ESCALATION = "ESCALATION"
 
 
 class AuthorType(str, Enum):
@@ -445,4 +447,169 @@ class OutboxStatus(str, Enum):
 
 class IntegrationType(str, Enum):
     CUMORA = "CUMORA"
+
+
+# ---------------------------------------------------------------------------
+# Phase 9 — Human Interaction Hub enums.
+# ---------------------------------------------------------------------------
+
+class NotificationPriority(str, Enum):
+    INFO = "INFO"
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    CRITICAL = "CRITICAL"
+
+
+class HumanChannelCode(str, Enum):
+    DINGTALK = "dingtalk"
+    WHATSAPP = "whatsapp"
+    TEAMS = "teams"
+    EMAIL = "email"
+    INTERNAL = "internal"
+
+
+class HumanRole(str, Enum):
+    ADMIN = "ADMIN"
+    MANAGER = "MANAGER"
+    APPROVER = "APPROVER"
+    REVIEWER = "REVIEWER"
+    OPERATOR = "OPERATOR"
+
+
+class HumanNotificationCategory(str, Enum):
+    APPROVAL = "APPROVAL"
+    TASK = "TASK"
+    KNOWLEDGE = "KNOWLEDGE"
+    ESCALATION = "ESCALATION"
+    ALERT = "ALERT"
+    REPORT = "REPORT"
+
+
+class ChannelDeliveryStatus(str, Enum):
+    PENDING = "PENDING"
+    SENT = "SENT"
+    DELIVERED = "DELIVERED"
+    CLICKED = "CLICKED"
+    FAILED = "FAILED"
+
+
+class ChannelInboundAction(str, Enum):
+    APPROVE = "APPROVE"
+    REJECT = "REJECT"
+    NEED_INFO = "NEED_INFO"
+    DEFER = "DEFER"
+    ESCALATE = "ESCALATE"
+    TASK_ACCEPT = "TASK_ACCEPT"
+    TASK_REJECT = "TASK_REJECT"
+    TASK_COMPLETE = "TASK_COMPLETE"
+    TASK_CLARIFY = "TASK_CLARIFY"
+    CONFIRM = "CONFIRM"
+
+
+# ---------------------------------------------------------------------------
+# Phase 8 — LLM Intelligence Layer enums.
+# ---------------------------------------------------------------------------
+
+class LLMMode(str, Enum):
+    """How the LLM layer operates. MOCK is the safe default."""
+    MOCK = "MOCK"
+    ANTHROPIC = "ANTHROPIC"
+    DEEPSEEK = "DEEPSEEK"
+    HYBRID = "HYBRID"
+    DISABLED = "DISABLED"
+
+
+class LLMProviderCode(str, Enum):
+    MOCK = "mock"
+    ANTHROPIC = "anthropic"
+    DEEPSEEK = "deepseek"
+
+
+class LLMCircuitState(str, Enum):
+    CLOSED = "CLOSED"
+    OPEN = "OPEN"
+    HALF_OPEN = "HALF_OPEN"
+
+
+class LLMModelStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    DEPRECATED = "DEPRECATED"
+    UNAVAILABLE = "UNAVAILABLE"
+    UNKNOWN = "UNKNOWN"
+
+
+class ModelQualityTier(str, Enum):
+    FAST = "FAST"
+    BALANCED = "BALANCED"
+    ADVANCED = "ADVANCED"
+
+
+class ModelCostTier(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    UNKNOWN = "UNKNOWN"
+
+
+class ModelLatencyTier(str, Enum):
+    LOW = "LOW"
+    MEDIUM = "MEDIUM"
+    HIGH = "HIGH"
+    UNKNOWN = "UNKNOWN"
+
+
+class PromptTemplateStatus(str, Enum):
+    DRAFT = "DRAFT"
+    UNDER_REVIEW = "UNDER_REVIEW"
+    APPROVED = "APPROVED"
+    SUPERSEDED = "SUPERSEDED"
+    ARCHIVED = "ARCHIVED"
+
+
+class LLMTraceStatus(str, Enum):
+    CREATED = "CREATED"
+    SENT = "SENT"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    FALLBACK_USED = "FALLBACK_USED"
+    GOVERNANCE_BLOCKED = "GOVERNANCE_BLOCKED"
+
+
+class LLMUsageStatus(str, Enum):
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    BLOCKED = "BLOCKED"
+
+
+class LLMCapability(str, Enum):
+    STREAMING = "STREAMING"
+    STRUCTURED_OUTPUT = "STRUCTURED_OUTPUT"
+    TOOLS = "TOOLS"
+    TOKEN_COUNTING = "TOKEN_COUNTING"
+    REASONING = "REASONING"
+    VISION = "VISION"
+
+
+class LLMReasoningMode(str, Enum):
+    STANDARD = "STANDARD"
+    EXTENDED = "EXTENDED"
+
+
+class LLMSafetyEventType(str, Enum):
+    PROMPT_INJECTION = "PROMPT_INJECTION"
+    PII_BLOCKED = "PII_BLOCKED"
+    GOVERNANCE_VIOLATION = "GOVERNANCE_VIOLATION"
+    UNAUTHORIZED_TOOL_ATTEMPT = "UNAUTHORIZED_TOOL_ATTEMPT"
+    NO_ELIGIBLE_MODEL = "NO_ELIGIBLE_MODEL"
+    KNOWLEDGE_CONFLICT = "KNOWLEDGE_CONFLICT"
+    UNSUPPORTED_CLAIM = "UNSUPPORTED_CLAIM"
+    SCHEMA_VALIDATION_FAILED = "SCHEMA_VALIDATION_FAILED"
+    CITATION_VALIDATION_FAILED = "CITATION_VALIDATION_FAILED"
+
+
+class LLMRouteOutcome(str, Enum):
+    ROUTED = "ROUTED"
+    NO_ELIGIBLE_MODEL = "NO_ELIGIBLE_MODEL"
+    POLICY_REQUIRES_HUMAN = "POLICY_REQUIRES_HUMAN"
 

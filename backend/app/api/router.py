@@ -12,6 +12,7 @@ from app.api.endpoints import (
     dashboard_v1,
     employees,
     health,
+    human_hub,
     integrations_weknora,
     knowledge,
     knowledge_admin,
@@ -19,6 +20,8 @@ from app.api.endpoints import (
     learning,
     learning_metrics,
     lessons,
+    llm,
+    llm_cases,
     outbox,
     settings,
     sla,
@@ -60,4 +63,9 @@ api_v1.include_router(cumora.router)
 api_v1.include_router(agent_office.router)
 api_v1.include_router(dashboard_v1.router)
 api_v1.include_router(outbox.router)
+# Phase 8: LLM Intelligence Layer.
+api_v1.include_router(llm.router)
+api_v1.include_router(llm_cases.router)
+# Phase 9: Human Interaction Hub.
+api_v1.include_router(human_hub.router)
 api_router.include_router(api_v1)

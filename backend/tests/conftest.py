@@ -86,9 +86,9 @@ def seeded_org(db_engine):
                 e.manager = manager
             return e
 
-        coo = mk("AGT-COO", "AI COO", "Operations", ["CASE_VIEW", "CASE_ASSIGN", "APPROVAL_CREATE"])
-        ret = mk("AGT-RET", "Return Agent", "Returns", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
-        rfd = mk("AGT-RFD", "Refund Agent", "Refunds", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
-        dsp = mk("AGT-DSP", "Dispute Agent", "Disputes", ["CASE_VIEW", "CASE_CREATE"], manager=coo)
+        coo = mk("AGT-COO", "AI COO", "Operations", ["CASE_VIEW", "CASE_ASSIGN", "APPROVAL_CREATE", "KNOWLEDGE_VIEW"])
+        ret = mk("AGT-RET", "Return Agent", "Returns", ["CASE_VIEW", "CASE_CREATE", "KNOWLEDGE_VIEW"], manager=coo)
+        rfd = mk("AGT-RFD", "Refund Agent", "Refunds", ["CASE_VIEW", "CASE_CREATE", "KNOWLEDGE_VIEW"], manager=coo)
+        dsp = mk("AGT-DSP", "Dispute Agent", "Disputes", ["CASE_VIEW", "CASE_CREATE", "KNOWLEDGE_VIEW"], manager=coo)
         db.commit()
         return {"coo": coo.id, "ret": ret.id, "rfd": rfd.id, "dsp": dsp.id}

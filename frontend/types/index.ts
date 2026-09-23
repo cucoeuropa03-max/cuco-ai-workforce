@@ -725,3 +725,176 @@ export interface KnowledgeEffectiveness {
   created_at: string;
   updated_at: string;
 }
+
+// ---- Phase 8: LLM Intelligence Layer ----
+export interface LLMProvider {
+  provider: string;
+  mode: string;
+  available: boolean;
+  healthy: boolean;
+  configured: boolean;
+  enabled: boolean;
+  circuit_state: string | null;
+  base_url_configured: boolean;
+  api_key_configured: boolean;
+  priority: number;
+  last_health_check_at: string | null;
+  last_error_code: string | null;
+  message: string | null;
+}
+
+export interface LLMModel {
+  id: number;
+  provider_code: string;
+  model_id: string;
+  display_name: string | null;
+  enabled: boolean;
+  quality_tier: string | null;
+  cost_tier: string | null;
+  latency_tier: string | null;
+  max_input_tokens: number | null;
+  max_output_tokens: number | null;
+  supports_structured_output: boolean;
+  supports_tools: boolean;
+  supports_streaming: boolean;
+  fallback_model_id: string | null;
+  allowed_agents: string[] | null;
+  allowed_task_types: string[] | null;
+  priority: number;
+}
+
+export interface RoutingPolicy {
+  id: number;
+  version: number;
+  agent_id: number | null;
+  task_type: string;
+  primary_provider: string | null;
+  primary_model_id: string | null;
+  fallback_provider: string | null;
+  fallback_model_id: string | null;
+  required_capabilities: string[];
+  human_review_required: boolean;
+  knowledge_required: boolean;
+  structured_output_required: boolean;
+  reasoning_mode: string;
+  enabled: boolean;
+}
+
+export interface PromptTemplate {
+  id: number;
+  template_code: string;
+  name: string;
+  description: string | null;
+  task_type: string;
+  language: string;
+  template_version: string;
+  status: string;
+  is_demo: boolean;
+  approved_by: string | null;
+  effective_at: string | null;
+}
+
+export interface LLMTrace {
+  id: number;
+  trace_id: string;
+  request_id: string;
+  case_id: number | null;
+  agent_id: number | null;
+  task_type: string | null;
+  provider: string | null;
+  model_id: string | null;
+  schema_valid: boolean | null;
+  governance_valid: boolean | null;
+  citations_valid: boolean | null;
+  status: string;
+  error_code: string | null;
+}
+
+export interface LLMUsageRecord {
+  id: number;
+  provider: string;
+  model_id: string;
+  agent_id: number | null;
+  case_id: number | null;
+  task_type: string | null;
+  input_tokens: number;
+  output_tokens: number;
+  cached_tokens: number;
+  estimated_cost: number | null;
+  currency: string;
+  latency_ms: number;
+  status: string;
+  fallback_used: boolean;
+}
+
+export interface LLMUsageSummary {
+  requests: number;
+  input_tokens: number;
+  output_tokens: number;
+  estimated_cost: number | null;
+}
+
+export interface LLMSafetyEvent {
+  id: number;
+  trace_id: string | null;
+  case_id: number | null;
+  event_type: string;
+  severity: string;
+  description: string;
+  created_at: string;
+}
+
+export interface LLMHealthSummary {
+  providers: LLMProvider[];
+  open_circuit_count: number;
+  total_providers: number;
+  healthy_providers: number;
+}
+
+// ---- Phase 9: Human Interaction Hub ----
+export interface HumanChannel {
+  channel: string;
+  mode: string;
+  available: boolean;
+  healthy: boolean;
+  configured: boolean;
+  message: string | null;
+}
+
+export interface HumanUser {
+  id: number;
+  user_code: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  role: string;
+  status: string;
+}
+
+export interface HumanNotification {
+  id: number;
+  notification_code: string;
+  human_user_id: number;
+  category: string;
+  priority: string;
+  subject: string;
+  body: string;
+  entity_type: string | null;
+  entity_id: number | null;
+  approval_id: number | null;
+  task_id: number | null;
+  status: string;
+  created_at: string;
+}
+
+export interface ChannelInboundEvent {
+  id: number;
+  event_id: string;
+  channel_code: string;
+  action: string;
+  human_user_id: number | null;
+  entity_type: string | null;
+  entity_id: number | null;
+  received_at: string;
+  status: string;
+}

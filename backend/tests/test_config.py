@@ -2,7 +2,7 @@
 from app.core.config import Settings
 
 RESERVED_KEYS = [
-    "CLAUDE_API_KEY",
+    "ANTHROPIC_API_KEY",
     "DEEPSEEK_API_KEY",
     "WEKNORA_URL",
     "CUMORA_URL",

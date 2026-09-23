@@ -4,12 +4,14 @@ AI 员工工作台 for **CUCO EUROPA S.L.** — an AI-employee workbench that wi
 orchestrate AI employees across business functions (cases, approvals, tasks,
 knowledge, learning) and integrate with external systems.
 
-> **Current status: Phase 7 — Cumora Agent Office & Executive Dashboard.** The
-> system has a Case → Task → Audit Log workflow, an AI-employee organization,
-> an approval/governance layer, a knowledge layer (WeKnora, Mock by default), a
-> rule-based workflow engine, a controlled-learning loop, and a Cumora-backed
-> Agent Office with role-based dashboards (Mock by default). No AI reasoning or
-> production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
+> **Current status: Phase 9 — Human Interaction Hub.** The system has a Case →
+> Task → Audit Log workflow, an AI-employee organization, an approval/governance
+> layer, a knowledge layer (WeKnora, Mock by default), a rule-based workflow
+> engine, a controlled-learning loop, a Cumora-backed Agent Office, a governed
+> LLM layer (Claude + DeepSeek + Mock), and a Human Interaction Hub (DingTalk /
+> WhatsApp / Teams / Email / Internal, all Mock by default). Human channels only
+> notify and carry human decisions back to the engines — they never execute.
+> No production third-party integrations yet. See [CLAUDE.md](CLAUDE.md) for
 > governance rules.
 
 ---
@@ -216,6 +218,67 @@ API: `GET /api/v1/integrations/cumora/health|channels`,
 `GET/POST /api/v1/agent-office/...`, `GET /api/v1/dashboard/*`,
 `GET/POST /api/v1/integration-outbox[...]`.
 
+## Claude + DeepSeek Intelligence Layer (Phase 8)
+
+A unified, auditable, switchable, degradable LLM layer on top of the existing
+stack. **Mock by default** (`LLM_MODE=MOCK`); Anthropic Claude and DeepSeek are
+wired behind one `LLMProvider` abstraction and activated only with real keys.
+
+- **Provider abstraction** — `LLMProvider` interface + Mock / Anthropic / DeepSeek
+  providers + `MOCK | ANTHROPIC | DEEPSEEK | HYBRID | DISABLED` modes.
+- **Model discovery & registry** — dynamic discovery (never a hardcoded model
+  id), cached, admin-refreshable, last-good cache on failure, never fabricated.
+- **Model router** — `AgentModelPolicy`-driven routing with fallback,
+  circuit breaker, retry, rate-limit/concurrency control, `NO_ELIGIBLE_MODEL`.
+- **Prompt governance** — versioned `PromptTemplate` (17 templates, DEMO
+  APPROVED), non-overridable system rules, prompt-injection defense.
+- **Structured output** — 10 governed Pydantic schemas + single-repair validation.
+- **WeKnora injection** — approved + in-scope knowledge only, citation validation.
+- **Agent reasoning service** — the only path an agent uses to reason; every
+  output is a human-reviewed `Recommendation`; a model can never approve/execute.
+- **Governance** — `RULE-LLM-001`, PII minimization, tool governance (off by
+  default), full trace/usage/safety audit.
+
+See [docs/llm_architecture.md](docs/llm_architecture.md),
+[docs/model_routing.md](docs/model_routing.md),
+[docs/prompt_governance.md](docs/prompt_governance.md),
+[docs/llm_security.md](docs/llm_security.md),
+[docs/llm_cost_governance.md](docs/llm_cost_governance.md),
+[docs/anthropic_integration.md](docs/anthropic_integration.md),
+[docs/deepseek_integration.md](docs/deepseek_integration.md).
+
+API: `GET /api/v1/llm/providers|models|routing-policies|prompt-templates|traces|usage|safety-events`,
+`POST /api/v1/llm/models/refresh`, `POST /api/v1/cases/{id}/analyze|generate-recommendation|generate-reply-draft|review-recommendation`.
+
+UI: `/settings/providers`, `/settings/models`, `/settings/model-routing`,
+`/settings/prompts`, `/integrations/llm`, `/llm-operations`.
+
+## Human Interaction Hub (Phase 9)
+
+Connects the AI workforce to humans over **DingTalk, WhatsApp Business, Microsoft
+Teams, Email and Internal notifications** — all Mock by default. Human channels
+**never execute actions**: they only notify and carry human decisions back into
+the Approval / Task / Workflow engines. Nothing bypasses the Governance layer.
+
+- **Notification Hub** — routes notifications by priority + escalation rules
+  (L4 → WhatsApp + Teams; L5 → WhatsApp + Teams + DingTalk + Email).
+- **Approval Hub** — approve / reject / need-info / defer / escalate, delegated
+  to the governed `ApprovalService`.
+- **Task Hub** — accept / reject / complete / request-clarification.
+- **Conversation Hub** — approval / task / knowledge / escalation discussions.
+- **Identity model** — human users, channel identities, preferences, approval
+  and knowledge rights.
+- **Audit** — who received, who clicked, who approved/rejected/escalated.
+
+See [docs/human_interaction_hub.md](docs/human_interaction_hub.md).
+
+API: `GET /api/v1/human-hub/channels|users|notifications|inbound-events`,
+`POST /api/v1/human-hub/users`, `POST /api/v1/human-hub/approvals/{id}/request|action`,
+`POST /api/v1/human-hub/tasks/{id}/request|action`,
+`POST /api/v1/human-hub/conversations[...]`.
+
+UI: `/human-hub`.
+
 ## Folders
 
 ```
@@ -307,8 +370,14 @@ script applies any new migrations without touching existing data.
 ## Tests
 
 ```powershell
+# Backend (includes Phase 8 LLM tests + full Phase 0–7 regression)
 cd backend
 .\.venv\Scripts\python.exe -m pytest
+
+# Frontend type-check and production build
+cd ../frontend
+npx tsc --noEmit
+npm run build
 ```
 
 ## Environment Variables

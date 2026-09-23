@@ -29,9 +29,57 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
-    # AI providers (reserved for future phases — not used in Phase 0)
-    CLAUDE_API_KEY: str = ""
+    # LLM Intelligence Layer (Phase 8).
+    # API keys live ONLY in backend environment variables — never in the DB,
+    # never in logs, never returned to the frontend.
+    LLM_MODE: str = "MOCK"
+    LLM_DEFAULT_PROVIDER: str = "mock"
+    LLM_FALLBACK_ENABLED: bool = True
+    LLM_MAX_RETRIES: int = 2
+    LLM_TIMEOUT_SECONDS: int = 60
+    LLM_MAX_CONCURRENT_REQUESTS: int = 5
+    LLM_STORE_RAW_PROMPTS: bool = False
+    LLM_STORE_RAW_RESPONSES: bool = False
+    LLM_ENABLE_STREAMING: bool = True
+    LLM_ENABLE_TOOLS: bool = False
+    LLM_ENABLE_PROMPT_CACHE: bool = False
+    # Budgets are NOT business-approved yet. Empty string means
+    # "REQUIRES_BUSINESS_APPROVAL": usage is recorded but never blocked.
+    LLM_DAILY_BUDGET_EUR: str = ""
+    LLM_MONTHLY_BUDGET_EUR: str = ""
+
+    # Anthropic Claude (Phase 8).
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_BASE_URL: str = "https://api.anthropic.com"
+    ANTHROPIC_DEFAULT_MODEL: str = ""
+    ANTHROPIC_API_VERSION: str = "2023-06-01"
+    ANTHROPIC_WORKSPACE_ID: str = ""
+
+    # DeepSeek (Phase 8, OpenAI-compatible API).
     DEEPSEEK_API_KEY: str = ""
+    DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
+    DEEPSEEK_DEFAULT_MODEL: str = ""
+    DEEPSEEK_API_FORMAT: str = "openai"
+
+    # Human Interaction Hub (Phase 9). Channels are Mock by default; a real
+    # connector is enabled only with explicit configuration. Secrets live only
+    # in backend env vars — never in the DB, logs or frontend.
+    HUMAN_CHANNELS_MODE: str = "MOCK"
+    HUMAN_CHANNELS_ENABLE_WRITE: bool = False
+    DINGTALK_MODE: str = "MOCK"
+    DINGTALK_APPKEY: str = ""
+    DINGTALK_SECRET: str = ""
+    DINGTALK_BASE_URL: str = ""
+    WHATSAPP_MODE: str = "MOCK"
+    WHATSAPP_API_KEY: str = ""
+    WHATSAPP_BASE_URL: str = ""
+    TEAMS_MODE: str = "MOCK"
+    TEAMS_WEBHOOK_URL: str = ""
+    EMAIL_MODE: str = "MOCK"
+    EMAIL_SMTP_HOST: str = ""
+    EMAIL_SMTP_PORT: int = 587
+    EMAIL_FROM: str = ""
+    INTERNAL_MODE: str = "MOCK"
 
     # Integrations (reserved for future phases — not used in Phase 0)
     WEKNORA_URL: str = ""

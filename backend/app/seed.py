@@ -533,6 +533,136 @@ def _seed_learning(db: Session, now: datetime) -> None:
     db.flush()
 
 
+def _seed_llm(db: Session, now: datetime) -> None:
+    """Phase 8: mock model discovery, agent model policies, prompt templates."""
+    from app.integrations.llm.model_discovery import ModelDiscoveryService
+    from app.models.agent_model_policy import AgentModelPolicy
+    from app.models.enums import LLMProviderCode, LLMReasoningMode, PromptTemplateStatus
+    from app.models.llm_model_configuration import LLMModelConfiguration
+    from app.models.prompt_template import PromptTemplate
+
+    agents = {e.employee_code: e for e in db.scalars(select(Employee))}
+
+    # 1. Discover mock models into the registry.
+    if db.scalar(select(func.count()).select_from(LLMModelConfiguration)) == 0:
+        ModelDiscoveryService().discover(db, LLMProviderCode.MOCK)
+
+    # 2. Agent model policies — no hardcoded real model names; mock tiers only.
+    if db.scalar(select(func.count()).select_from(AgentModelPolicy)) == 0:
+        _AGENT_TASKS = {
+            "AGT-COO": ["OPERATIONAL_SUMMARY", "CASE_CLASSIFICATION", "CASE_ROUTING",
+                        "RISK_REVIEW", "KNOWLEDGE_CONFLICT_ANALYSIS", "LESSON_TRIAGE"],
+            "AGT-RET": ["RETURN_CLASSIFICATION", "RETURN_EVIDENCE_ANALYSIS",
+                        "RETURN_RECOMMENDATION", "RETURN_REPLY_DRAFT"],
+            "AGT-RFD": ["REFUND_CLASSIFICATION", "REFUND_RISK_ANALYSIS",
+                        "REFUND_RECOMMENDATION", "REFUND_REPLY_DRAFT"],
+            "AGT-DSP": ["DISPUTE_CLASSIFICATION", "EVIDENCE_GAP_ANALYSIS",
+                        "EVIDENCE_PACKAGE_DRAFT", "DEADLINE_RISK_SUMMARY",
+                        "DISPUTE_RESPONSE_DRAFT"],
+        }
+        _ADVANCED = {
+            "RISK_REVIEW", "KNOWLEDGE_CONFLICT_ANALYSIS", "RETURN_EVIDENCE_ANALYSIS",
+            "RETURN_RECOMMENDATION", "REFUND_RISK_ANALYSIS", "REFUND_RECOMMENDATION",
+            "EVIDENCE_GAP_ANALYSIS", "EVIDENCE_PACKAGE_DRAFT", "DEADLINE_RISK_SUMMARY",
+            "DISPUTE_RESPONSE_DRAFT",
+        }
+        for code, tasks in _AGENT_TASKS.items():
+            agent = agents.get(code)
+            for task in tasks:
+                model = "mock-advanced" if task in _ADVANCED else "mock-fast"
+                db.add(AgentModelPolicy(
+                    agent_id=agent.id if agent else None,
+                    task_type=task,
+                    primary_provider="mock",
+                    primary_model_id=model,
+                    fallback_provider="mock",
+                    fallback_model_id="mock-balanced",
+                    required_capabilities=["STRUCTURED_OUTPUT"],
+                    max_output_tokens=1024,
+                    temperature=0.0,
+                    reasoning_mode=LLMReasoningMode.STANDARD,
+                    structured_output_required=True,
+                    knowledge_required=True,
+                    human_review_required=True,
+                    enabled=True,
+                ))
+
+    # 3. Prompt templates — DEMO APPROVED.
+    if db.scalar(select(func.count()).select_from(PromptTemplate)) == 0:
+        _TEMPLATES = [
+            ("AI_COO_CASE_CLASSIFICATION", "CASE_CLASSIFICATION"),
+            ("AI_COO_CASE_ROUTING", "CASE_ROUTING"),
+            ("AI_COO_OPERATIONAL_SUMMARY", "OPERATIONAL_SUMMARY"),
+            ("RETURN_CASE_ANALYSIS", "RETURN_CLASSIFICATION"),
+            ("RETURN_EVIDENCE_REQUIREMENTS", "RETURN_EVIDENCE_ANALYSIS"),
+            ("RETURN_RECOMMENDATION", "RETURN_RECOMMENDATION"),
+            ("RETURN_REPLY_DRAFT", "RETURN_REPLY_DRAFT"),
+            ("REFUND_CASE_ANALYSIS", "REFUND_CLASSIFICATION"),
+            ("REFUND_RISK_ANALYSIS", "REFUND_RISK_ANALYSIS"),
+            ("REFUND_RECOMMENDATION", "REFUND_RECOMMENDATION"),
+            ("REFUND_REPLY_DRAFT", "REFUND_REPLY_DRAFT"),
+            ("DISPUTE_CASE_ANALYSIS", "DISPUTE_CLASSIFICATION"),
+            ("DISPUTE_EVIDENCE_GAP", "EVIDENCE_GAP_ANALYSIS"),
+            ("DISPUTE_EVIDENCE_PACKAGE", "EVIDENCE_PACKAGE_DRAFT"),
+            ("DISPUTE_RESPONSE_DRAFT", "DISPUTE_RESPONSE_DRAFT"),
+            ("LESSON_TRIAGE", "LESSON_TRIAGE"),
+            ("KNOWLEDGE_CONFLICT_ANALYSIS", "KNOWLEDGE_CONFLICT_ANALYSIS"),
+        ]
+        for code, task_type in _TEMPLATES:
+            db.add(PromptTemplate(
+                template_code=code,
+                name=code.replace("_", " ").title(),
+                description="DEMO APPROVED template — not production AI output.",
+                task_type=task_type,
+                language="es",
+                template_version="1",
+                status=PromptTemplateStatus.APPROVED,
+                system_template=(
+                    "You are a governed AI agent for CUCO EUROPA S.L. "
+                    f"Task type: {task_type}. Analyze, classify, summarize and "
+                    "draft only — never decide or execute. Return only the required JSON schema."
+                ),
+                output_schema=None,
+                is_demo=True,
+                created_by="admin",
+                approved_by="admin",
+                effective_at=now,
+            ))
+
+
+def _seed_human_hub(db: Session, now: datetime) -> None:
+    """Phase 9: mock human users, channel identities and channel configs."""
+    from app.models.channel_configuration import ChannelConfiguration
+    from app.models.enums import HumanChannelCode, HumanRole
+    from app.models.human_channel_identity import HumanChannelIdentity
+    from app.models.human_user import HumanUser
+
+    if db.scalar(select(func.count()).select_from(HumanUser)) == 0:
+        specs = [
+            ("HUM-APPROVER", "Approver", "approver@cuco.local", "+34600000001", HumanRole.APPROVER),
+            ("HUM-REVIEWER", "Reviewer", "reviewer@cuco.local", "+34600000002", HumanRole.REVIEWER),
+            ("HUM-MANAGER", "Manager", "manager@cuco.local", "+34600000003", HumanRole.MANAGER),
+        ]
+        for code, name, email, phone, role in specs:
+            user = HumanUser(
+                user_code=code, name=name, email=email, phone=phone, role=role,
+                status="ACTIVE", timezone="Europe/Madrid",
+                approval_rights={"approval_types": ["RETURN_APPROVAL", "REFUND_APPROVAL", "DISPUTE_APPROVAL", "KNOWLEDGE_APPROVAL"]},
+                notification_preferences={"channels": ["internal", "email", "whatsapp", "teams", "dingtalk"]},
+            )
+            db.add(user)
+            db.flush()
+            db.add(HumanChannelIdentity(human_user_id=user.id, channel_code=HumanChannelCode.INTERNAL, external_identity=code, is_primary=True, enabled=True))
+            db.add(HumanChannelIdentity(human_user_id=user.id, channel_code=HumanChannelCode.EMAIL, external_identity=email, is_primary=False, enabled=True))
+            db.add(HumanChannelIdentity(human_user_id=user.id, channel_code=HumanChannelCode.WHATSAPP, external_identity=phone, is_primary=False, enabled=True))
+            db.add(HumanChannelIdentity(human_user_id=user.id, channel_code=HumanChannelCode.DINGTALK, external_identity=f"dingtalk-{code.lower()}", is_primary=False, enabled=True))
+            db.add(HumanChannelIdentity(human_user_id=user.id, channel_code=HumanChannelCode.TEAMS, external_identity=f"teams-{code.lower()}", is_primary=False, enabled=True))
+
+    if db.scalar(select(func.count()).select_from(ChannelConfiguration)) == 0:
+        for ch in HumanChannelCode:
+            db.add(ChannelConfiguration(channel_code=ch, mode="MOCK", enabled=True, status="ACTIVE"))
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -551,9 +681,11 @@ def seed() -> None:
         _seed_agent_timeline(db, agents, cases, now)
         _seed_approvals(db, now)
         _seed_learning(db, now)
+        _seed_llm(db, now)
+        _seed_human_hub(db, now)
         db.commit()
 
-    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline and approvals.")
+    print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer and Human Interaction Hub.")
 
 
 if __name__ == "__main__":

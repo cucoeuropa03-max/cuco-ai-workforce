@@ -76,6 +76,38 @@ tasks, knowledge, learning) and integrate with external systems.
 - **Never bypass Approval / Workflow / WeKnora / Learning governance** from Cumora.
 - **After changing the Cumora adapter**, run integration + regression tests.
 
+## LLM Intelligence Layer (Phase 8) rules
+
+- **Never hardcode a model name** in business logic — every model flows through
+  the Model Registry and `AgentModelPolicy`.
+- **Every business model output must be structured-validated** against its schema.
+- **Every business output requires Human Review** — a model can never approve,
+  execute, or bypass governance (`RULE-LLM-001`).
+- **Never expose the System Prompt**, and never request or store hidden reasoning.
+- **Never call business-execution tools** from a model.
+- **Never send un-minimized PII** to a model.
+- **Never use unapproved WeKnora knowledge** — only APPROVED, in-scope knowledge
+  may be injected.
+- **Provider failure must not bypass governance** — never fall back on schema
+  failure, governance violation, injection, PII failure, knowledge conflict, or
+  permission denial.
+- **API keys live only in backend env vars** — never in the DB, logs, or frontend.
+- **After changing the Router, Prompt, or output Schema**, run the regression suite.
+
+## Human Interaction Hub (Phase 9) rules
+
+- **Human channels NEVER execute actions** — they only notify and carry a human
+  decision back into the Approval / Task / Workflow engines.
+- **No action may bypass the Governance layer** — inbound approval actions always
+  flow through `ApprovalService` (which re-validates `actor_type == "human"`).
+- **Channels are Mock by default** — never enable a real DingTalk / WhatsApp /
+  Teams / Email connector without explicit approval.
+- **No customer messaging** — WhatsApp (and every other channel) is for internal
+  humans only in this phase.
+- **Channel secrets live only in backend env vars** — never in the DB, logs, or
+  frontend.
+- **After changing channel routing / escalation rules**, run the regression suite.
+
 ## Architecture rules
 
 - **Clean Architecture** only:
@@ -89,7 +121,9 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Current phase
 
-**Phase 7 — Cumora Agent Office & Executive Dashboard.** Phases 0–6 are
-complete. Cumora is the collaboration layer (Mock by default); CUCO's DB and
-WeKnora remain the sources of truth. Do not add AI reasoning or production
-integrations without explicit instruction.
+**Phase 9 — Human Interaction Hub.** Phases 0–8 are complete. The hub connects
+the AI workforce to humans over DingTalk / WhatsApp / Teams / Email / Internal
+notifications — all Mock by default. Human channels never execute actions; every
+decision returns to the Approval / Task / Workflow engines and nothing bypasses
+governance. No production integrations (Miravia, AliExpress, Odoo, DingTalk) and
+no auto-execution remain in force.
