@@ -1,0 +1,33 @@
+# Browser download governance (Phase 10).
+
+download:
+  # Allowed MIME types (mock/test files only).
+  allowed_mime_types:
+    - application/pdf
+    - image/png
+    - image/jpeg
+    - text/csv
+    - application/json
+  max_file_size_bytes: 10485760   # 10 MB
+  retention_days: 30
+  virus_scan_placeholder: true    # real scanning is a future integration
+
+upload:
+  allowed_extensions:
+    - pdf
+    - png
+    - jpg
+    - jpeg
+    - csv
+    - json
+  forbidden_extensions:
+    - exe
+    - bat
+    - cmd
+    - sh
+    - ps1
+    - dll
+  # Only files from the controlled artifact directory may be uploaded.
+  controlled_source_only: true
+  # Upload file hash must match the approval payload hash.
+  require_approval_hash_match: true

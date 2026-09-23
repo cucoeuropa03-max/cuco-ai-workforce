@@ -1,0 +1,49 @@
+# Execution risk rules (Phase 10). Risk escalates only — never auto-downgrades.
+
+# Operations that force at least L4.
+minimum_l4_operations:
+  - UPLOAD
+  - FINANCIAL
+  - SUBMIT
+
+# Operations/contexts that force at least L5.
+minimum_l5_operations:
+  - DELETE
+  - CLOSE
+
+# Contexts that force L5 regardless of operation type.
+force_l5_contexts:
+  - refund_final_confirmation
+  - partial_refund_final_confirmation
+  - dispute_final_submission
+  - compensation
+  - replacement
+  - order_cancellation
+  - case_close
+  - accept_platform_proposal
+  - admit_liability
+  - irreversible_action
+
+# Contexts that force L4.
+force_l4_contexts:
+  - evidence_upload
+  - fill_refund_amount
+  - modify_external_form
+  - outgoing_message_preparation
+  - return_authorization_preparation
+  - account_profile
+  - high_value_product
+  - personal_data_upload
+
+# Risk ordering (lowest to highest).
+risk_order:
+  - L1
+  - L2
+  - L3
+  - L4
+  - L5
+
+# Case risk floor: a case at L4/L5 keeps execution risk >= case risk, except
+# pure-READ actions with an explicit policy allowance.
+case_risk_floor:
+  read_exception: true

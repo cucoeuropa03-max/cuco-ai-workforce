@@ -1,0 +1,44 @@
+# Browser governance (Phase 10) — RULE-EXECUTION-001 .. 012 enforcement config.
+
+# Forbidden step types that the command builder must never emit.
+forbidden_step_types:
+  - ARBITRARY_SCRIPT
+  - UNRESTRICTED_SHELL
+  - UNRESTRICTED_JAVASCRIPT
+
+# Allowed step types (enumerated actions only).
+allowed_step_types:
+  - NAVIGATE
+  - SNAPSHOT
+  - READ
+  - EXTRACT
+  - DOWNLOAD
+  - FILL
+  - SELECT
+  - UPLOAD
+  - CLICK
+  - WAIT
+  - VERIFY
+  - STOP_FOR_HUMAN
+
+# Text/semantic signals that mark a dangerous button (multi-language).
+dangerous_button_signals:
+  en: [refund, confirm refund, submit, final submit, approve, accept, reject, cancel order, close case, send, pay, compensate, confirm, finalize, issue rma]
+  es: [reembolso, confirmar reembolso, enviar, aprobar, aceptar, rechazar, cancelar pedido, cerrar caso, pagar, compensar, confirmar, finalizar]
+  zh: [退款, 确认退款, 提交, 最终提交, 批准, 接受, 拒绝, 取消订单, 关闭案件, 发送, 支付, 赔偿, 确认, 最终确定]
+  fr: [remboursement, confirmer, soumettre, approuver, accepter, rejeter, annuler, envoyer, payer, compenser, finaliser]
+  pt: [reembolso, confirmar, enviar, aprovar, aceitar, rejeitar, cancelar, pagar, compensar, finalizar]
+  it: [rimborso, confermare, inviare, approvare, accettare, rifiutare, annullare, pagare, compensare, finalizzare]
+
+# Suspicious conditions that force an immediate STOP.
+stop_conditions:
+  - captcha
+  - mfa
+  - multi_factor
+  - verification_required
+  - suspicious_login
+  - unexpected_redirect
+  - order_mismatch
+  - amount_mismatch
+  - currency_mismatch
+  - dom_changed

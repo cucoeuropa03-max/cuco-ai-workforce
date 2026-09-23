@@ -1,0 +1,15 @@
+# Browser domain whitelist (Phase 10) — local/Mock only. Real Miravia and
+# AliExpress domains are added in Phase 11, never here.
+
+allowed_domains:
+  - localhost
+  - 127.0.0.1
+  - mock-marketplace.local
+  - local.test
+
+# Any redirect to a non-whitelisted domain must stop immediately.
+block_non_whitelisted_redirect: true
+
+# SSO domains must be explicitly added by future platform config; never trusted
+# dynamically.
+dynamic_redirect_trust: false

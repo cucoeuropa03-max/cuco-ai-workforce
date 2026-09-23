@@ -1,0 +1,43 @@
+# Execution policies (Phase 10). Maturity levels and evaluation order.
+
+# Default maturity level per agent (Level 1 by default — progressive auth).
+default_maturity_level: LEVEL_1_OBSERVE
+
+# Agent-specific maturity levels (progressive authorization).
+agent_maturity:
+  AGT-COO: LEVEL_1_OBSERVE
+  AGT-RET: LEVEL_1_OBSERVE
+  AGT-RFD: LEVEL_1_OBSERVE
+  AGT-DSP: LEVEL_1_OBSERVE
+
+# Policy evaluation order (must run in this order; first failure blocks).
+evaluation_order:
+  - action_registered
+  - action_enabled
+  - agent_permission
+  - agent_maturity
+  - case_exists
+  - case_owned_by_agent
+  - platform_allowed
+  - channel_allowed
+  - url_whitelisted
+  - input_schema_valid
+  - scope_valid
+  - risk_correct
+  - approval_needed
+  - approval_valid
+  - dry_run_completed
+  - plan_hash_match
+  - input_hash_match
+  - session_valid
+  - token_valid
+  - within_execution_window
+  - not_already_executed
+  - prohibited_conditions
+  - human_final_confirmation
+
+# Execution token validity window (seconds).
+token_ttl_seconds: 300
+
+# Execution request expiry (hours).
+request_expiry_hours: 24

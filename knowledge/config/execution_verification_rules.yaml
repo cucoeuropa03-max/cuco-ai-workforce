@@ -1,0 +1,31 @@
+# Execution verification rules (Phase 10). A successful click never counts as
+# business success — the business state must change and be verified.
+
+# Signals that confirm a successful execution (any positive signal + no
+# negative signal => VERIFIED_SUCCESS).
+success_signals:
+  - url_changed
+  - status_text_confirmed
+  - confirmation_reference
+  - success_message
+  - form_cleared
+  - audit_history_changed
+  - downloaded_file_verified
+  - page_state_readback
+
+# Signals that indicate the execution made no change.
+no_change_signals:
+  - same_page
+  - no_status_change
+  - empty_confirmation
+
+# Signals that indicate a verification failure.
+failure_signals:
+  - error_message
+  - unexpected_page
+  - wrong_order
+  - wrong_amount
+  - wrong_currency
+
+# Only VERIFIED_SUCCESS may mark a request SUCCEEDED; UNKNOWN requires human review.
+unknown_requires_human_review: true

@@ -1,0 +1,705 @@
+# Execution Action Registry (Phase 10) — action definitions only, no real
+# marketplace connection. Loaded into the registry; risk/approval conditions are
+# configuration, never hardcoded in business logic.
+
+# L1 observe actions.
+actions:
+  - action_code: VIEW_ORDER
+    display_name: View order
+    domain: MARKETPLACE
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_MESSAGE_THREAD
+    display_name: View message thread
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_RETURN_CASE
+    display_name: View return case
+    domain: RETURN
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_REFUND_CASE
+    display_name: View refund case
+    domain: REFUND
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_DISPUTE_CASE
+    display_name: View dispute case
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_LOGISTICS
+    display_name: View logistics
+    domain: RETURN
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_PLATFORM_STATUS
+    display_name: View platform status
+    domain: MARKETPLACE
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: VIEW_DEADLINE
+    display_name: View deadline
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CAPTURE_PAGE_SNAPSHOT
+    display_name: Capture page snapshot
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: EXTRACT_PAGE_TEXT
+    display_name: Extract page text
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: EXTRACT_TABLE_DATA
+    display_name: Extract table data
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: READ
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+
+  # L2 collect actions.
+  - action_code: DOWNLOAD_ATTACHMENT
+    display_name: Download attachment
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: DOWNLOAD_IMAGE
+    display_name: Download image
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: DOWNLOAD_PDF
+    display_name: Download PDF
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: DOWNLOAD_CHAT_HISTORY
+    display_name: Download chat history
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: DOWNLOAD_LOGISTICS_PROOF
+    display_name: Download logistics proof
+    domain: RETURN
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: EXPORT_CSV
+    display_name: Export CSV
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: EXPORT_EXCEL
+    display_name: Export Excel
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: SAVE_SCREENSHOT
+    display_name: Save screenshot
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DOWNLOAD
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: true
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_EVIDENCE_RECORD
+    display_name: Create evidence record
+    domain: GENERAL
+    channel: INTERNAL
+    operation_type: DRAFT
+    risk_level: L2
+    minimum_maturity_level: LEVEL_2_COLLECT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+
+  # L3 draft actions.
+  - action_code: CREATE_DRAFT_REPLY
+    display_name: Create draft reply
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_DRAFT_RETURN_RESPONSE
+    display_name: Create draft return response
+    domain: RETURN
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_DRAFT_REFUND_RESPONSE
+    display_name: Create draft refund response
+    domain: REFUND
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_DRAFT_DISPUTE_RESPONSE
+    display_name: Create draft dispute response
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: FILL_RETURN_FORM_DRAFT
+    display_name: Fill return form draft
+    domain: RETURN
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: FILL_REFUND_FORM_DRAFT
+    display_name: Fill refund form draft
+    domain: REFUND
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L4
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: FILL_DISPUTE_FORM_DRAFT
+    display_name: Fill dispute form draft
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: DRAFT
+    risk_level: L4
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_EVIDENCE_PACKAGE_DRAFT
+    display_name: Create evidence package draft
+    domain: DISPUTE
+    channel: INTERNAL
+    operation_type: DRAFT
+    risk_level: L3
+    minimum_maturity_level: LEVEL_3_DRAFT
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CREATE_INTERNAL_NOTE_DRAFT
+    display_name: Create internal note draft
+    domain: GENERAL
+    channel: INTERNAL
+    operation_type: DRAFT
+    risk_level: L1
+    minimum_maturity_level: LEVEL_1_OBSERVE
+    approval_required: false
+    final_human_confirmation: false
+    dry_run_required: false
+    snapshot_required: false
+    verification_required: false
+    reversible: true
+    allowed_execution_modes: [MOCK]
+
+  # L4 supervised actions.
+  - action_code: UPLOAD_EVIDENCE
+    display_name: Upload evidence
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: UPLOAD
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: BROWSER_UPLOAD_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: UPLOAD_DISPUTE_PACKAGE
+    display_name: Upload dispute package
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: UPLOAD
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: BROWSER_UPLOAD_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: UPLOAD_RETURN_DOCUMENT
+    display_name: Upload return document
+    domain: RETURN
+    channel: BROWSER
+    operation_type: UPLOAD
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: BROWSER_UPLOAD_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: PREPARE_REFUND_FORM
+    display_name: Prepare refund form
+    domain: REFUND
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: PREPARE_RETURN_AUTHORIZATION
+    display_name: Prepare return authorization
+    domain: RETURN
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: PREPARE_DISPUTE_SUBMISSION
+    display_name: Prepare dispute submission
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+  - action_code: CLICK_NON_FINAL_CONFIRMATION
+    display_name: Click non-final confirmation
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: false
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: true
+    allowed_execution_modes: [MOCK]
+
+  # L5 human-final-confirmation actions.
+  - action_code: EXECUTE_REFUND
+    display_name: Execute refund
+    domain: REFUND
+    channel: BROWSER
+    operation_type: FINANCIAL
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: EXECUTE_PARTIAL_REFUND
+    display_name: Execute partial refund
+    domain: REFUND
+    channel: BROWSER
+    operation_type: FINANCIAL
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: AUTHORIZE_RETURN
+    display_name: Authorize return
+    domain: RETURN
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: ISSUE_RMA
+    display_name: Issue RMA
+    domain: RETURN
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: SUBMIT_DISPUTE
+    display_name: Submit dispute
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: SUBMIT
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: ACCEPT_DISPUTE_PROPOSAL
+    display_name: Accept dispute proposal
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: SUBMIT
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: REJECT_DISPUTE_PROPOSAL
+    display_name: Reject dispute proposal
+    domain: DISPUTE
+    channel: BROWSER
+    operation_type: SUBMIT
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: SEND_CUSTOMER_MESSAGE
+    display_name: Send customer message
+    domain: GENERAL
+    channel: BROWSER
+    operation_type: SUBMIT
+    risk_level: L4
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: BROWSER_EXTERNAL_MESSAGE_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: SEND_COMPENSATION
+    display_name: Send compensation
+    domain: REFUND
+    channel: BROWSER
+    operation_type: FINANCIAL
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: CANCEL_ORDER
+    display_name: Cancel order
+    domain: MARKETPLACE
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: MODIFY_ORDER
+    display_name: Modify order
+    domain: MARKETPLACE
+    channel: BROWSER
+    operation_type: CHANGE
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]
+  - action_code: CLOSE_CASE_ON_PLATFORM
+    display_name: Close case on platform
+    domain: MARKETPLACE
+    channel: BROWSER
+    operation_type: CLOSE
+    risk_level: L5
+    minimum_maturity_level: LEVEL_4_SUPERVISED
+    approval_required: true
+    approval_type: EXECUTION_APPROVAL
+    final_human_confirmation: true
+    dry_run_required: true
+    snapshot_required: true
+    verification_required: true
+    reversible: false
+    allowed_execution_modes: [MOCK]

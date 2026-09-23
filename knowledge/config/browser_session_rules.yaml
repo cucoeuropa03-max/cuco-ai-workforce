@@ -1,0 +1,19 @@
+# Browser session rules (Phase 10).
+
+session:
+  # A named session per task; never the shared default session.
+  require_named_session: true
+  # Session is bound to agent + case + execution request.
+  bind_agent: true
+  bind_case: true
+  bind_execution_request: true
+  # Session cannot be reused across cases.
+  allow_cross_case_reuse: false
+  # Different agents never share an active session.
+  allow_agent_share: false
+  # Session must not auto-switch tabs.
+  allow_tab_switch: false
+  # Expire and close sessions automatically.
+  auto_close_on_expiry: true
+  # Session timeout is read from BROWSER_SESSION_TIMEOUT_MINUTES.
+  default_timeout_minutes: 30
