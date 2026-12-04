@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.integrations.llm.anthropic_provider import AnthropicLLMProvider
+import time
+
 from app.integrations.llm.circuit_breaker import CircuitBreaker
 from app.integrations.llm.deepseek_provider import DeepSeekLLMProvider
 from app.integrations.llm.exceptions import (
@@ -131,8 +133,9 @@ def test_circuit_breaker_opens_and_recovers():
     cb.record_failure()
     assert cb.state == LLMCircuitState.OPEN
     assert not cb.allow_request()
-    # Force recovery by opening at a past time.
-    cb._opened_at = 0
+    # Force recovery deterministically (uptime can be below the timeout on a
+    # freshly booted CI runner, so 0 is not reliably in the past).
+    cb._opened_at = time.monotonic() - cb.recovery_timeout - 1
     assert cb.allow_request()
     assert cb.state == LLMCircuitState.HALF_OPEN
     cb.record_success()
