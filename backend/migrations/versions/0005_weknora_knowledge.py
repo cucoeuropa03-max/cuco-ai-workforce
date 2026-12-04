@@ -20,6 +20,34 @@ _NOW = sa.text("CURRENT_TIMESTAMP")
 
 
 def upgrade() -> None:
+
+    op.create_table(
+        "knowledge_queries",
+        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
+        sa.Column("query_number", sa.String(50), nullable=False),
+        sa.Column("case_id", sa.Integer(), nullable=True),
+        sa.Column("agent_id", sa.Integer(), nullable=True),
+        sa.Column("search_text", sa.Text(), nullable=False),
+        sa.Column("platform", sa.String(50), nullable=True),
+        sa.Column("case_type", sa.String(30), nullable=True),
+        sa.Column("language", sa.String(10), nullable=True),
+        sa.Column("requested_scopes", sa.JSON(), nullable=True),
+        sa.Column("applied_scopes", sa.JSON(), nullable=True),
+        sa.Column("result_count", sa.Integer(), nullable=False),
+        sa.Column("status", sa.String(40), nullable=False),
+        sa.Column("latency_ms", sa.Integer(), nullable=True),
+        sa.Column("error_code", sa.String(100), nullable=True),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=_NOW, nullable=False),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=_NOW, nullable=False),
+        sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("version", sa.Integer(), server_default=sa.text("1"), nullable=False),
+        sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("query_number"),
+        sa.ForeignKeyConstraint(["case_id"], ["cases.id"]),
+        sa.ForeignKeyConstraint(["agent_id"], ["employees.id"]),
+    )
+    op.create_index("ix_knowledge_queries_case_id", "knowledge_queries", ["case_id"])
+    op.create_index("ix_knowledge_queries_agent_id", "knowledge_queries", ["agent_id"])
     op.create_table(
         "knowledge_references",
         sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
@@ -51,34 +79,6 @@ def upgrade() -> None:
     op.create_index("ix_knowledge_references_agent_id", "knowledge_references", ["agent_id"])
     op.create_index("ix_knowledge_references_query_id", "knowledge_references", ["query_id"])
     op.create_index("ix_knowledge_references_scope_code", "knowledge_references", ["scope_code"])
-
-    op.create_table(
-        "knowledge_queries",
-        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
-        sa.Column("query_number", sa.String(50), nullable=False),
-        sa.Column("case_id", sa.Integer(), nullable=True),
-        sa.Column("agent_id", sa.Integer(), nullable=True),
-        sa.Column("search_text", sa.Text(), nullable=False),
-        sa.Column("platform", sa.String(50), nullable=True),
-        sa.Column("case_type", sa.String(30), nullable=True),
-        sa.Column("language", sa.String(10), nullable=True),
-        sa.Column("requested_scopes", sa.JSON(), nullable=True),
-        sa.Column("applied_scopes", sa.JSON(), nullable=True),
-        sa.Column("result_count", sa.Integer(), nullable=False),
-        sa.Column("status", sa.String(40), nullable=False),
-        sa.Column("latency_ms", sa.Integer(), nullable=True),
-        sa.Column("error_code", sa.String(100), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=_NOW, nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=_NOW, nullable=False),
-        sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("version", sa.Integer(), server_default=sa.text("1"), nullable=False),
-        sa.PrimaryKeyConstraint("id"),
-        sa.UniqueConstraint("query_number"),
-        sa.ForeignKeyConstraint(["case_id"], ["cases.id"]),
-        sa.ForeignKeyConstraint(["agent_id"], ["employees.id"]),
-    )
-    op.create_index("ix_knowledge_queries_case_id", "knowledge_queries", ["case_id"])
-    op.create_index("ix_knowledge_queries_agent_id", "knowledge_queries", ["agent_id"])
 
     op.create_table(
         "knowledge_access_scopes",
