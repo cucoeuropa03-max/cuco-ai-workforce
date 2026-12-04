@@ -46,11 +46,12 @@ def test_mock_health_ok():
 
 def test_mock_list_knowledge_bases():
     kbs = MockWeKnoraClient().list_knowledge_bases()
-    assert len(kbs) == 10
+    assert len(kbs) == 14
     assert {kb.scope_code for kb in kbs} == {
         "CUCO-SOP", "CUCO-MIRAVIA-RULES", "CUCO-ALIEXPRESS-RULES", "CUCO-RETURNS",
         "CUCO-REFUNDS", "CUCO-DISPUTES", "CUCO-APPROVAL-POLICIES", "CUCO-RISK-POLICIES",
         "CUCO-APPROVED-CASES", "CUCO-LESSONS",
+        "CUCO-CS-SOP", "CUCO-CS-POLICIES", "CUCO-CS-TEMPLATES", "CUCO-CS-PRODUCTS",
     }
 
 

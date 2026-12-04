@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/components/i18n/I18nProvider";
+import { CUSTOMER_SERVICE_ONLY } from "@/lib/modules";
+
+const CS_NAV_ITEMS = [
+  { href: "/customer-service", key: "customerService", icon: "☏" },
+];
 
 const NAV_ITEMS = [
   { href: "/dashboard", key: "dashboard", icon: "▦" },
@@ -26,6 +31,7 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { t } = useI18n();
+  const items = CUSTOMER_SERVICE_ONLY ? CS_NAV_ITEMS : NAV_ITEMS;
 
   return (
     <aside className="flex w-60 shrink-0 flex-col bg-primary text-white">
@@ -35,7 +41,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto py-3">
-        {NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(item.href + "/");
           return (

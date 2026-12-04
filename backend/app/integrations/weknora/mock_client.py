@@ -17,6 +17,7 @@ from app.integrations.weknora.models import (
     DraftRequest,
     KnowledgeBase,
     KnowledgeItem,
+    ManualKnowledgeRequest,
     OperationResult,
     OperationStatus,
     PublishRequest,
@@ -89,6 +90,53 @@ _MOCK_KNOWLEDGE: list[dict] = [
           "Precedent: full refund approved for a damaged item with photo evidence (case CASE-2026-0001).", tags=["case", "refund", "precedent"], case_type="REFUND", score=0.8),
     _item("KN-LESSON-1", "CUCO-LESSONS", "Lesson: verify serial number on returns",
           "Lesson learned: always verify the serial number before approving a high-value return.", tags=["lesson", "return"], case_type="RETURN", score=0.78),
+
+    # ---- Customer Service (AGT-CS) knowledge ------------------------------
+    _item("KN-CS-ENTRY", "CUCO-CS-SOP", "Customer service global entry SOP",
+          "Every customer message follows: intent classification, order verification, SOP routing, knowledge retrieval, reply draft, risk escalation, result record. Human-in-the-loop: AI drafts, a human approves before sending.",
+          tags=["sop", "customer", "entry", "classification"], case_type="OTHER", platform="Miravia", score=0.95),
+    _item("KN-CS-CORE", "CUCO-CS-SOP", "Customer service core principles",
+          "Accuracy over speed; verify the order before replying; never fabricate delivery dates, parameters or policies; unknown info means 'need more info' or 'escalate', never guessing; money, tax, legal and disputes always escalate.",
+          tags=["sop", "principles", "no-fabrication", "verify"], case_type="OTHER", platform="Miravia", score=0.93),
+    _item("KN-CS-PRESALE", "CUCO-CS-SOP", "Pre-sale: product, compatibility, stock and price",
+          "Answer only verified product specs, version, packaging, compatibility and warranty; report current visible stock and promo conditions without locking inventory, changing prices or promising restock dates.",
+          tags=["presale", "producto", "stock", "precio", "compatibility"], case_type="OTHER", platform="Miravia", score=0.9),
+    _item("KN-CS-ORDER", "CUCO-CS-SOP", "Order: status, modify, cancel and invoice",
+          "Confirm the order belongs to the customer, then read payment, preparation and shipping status; order changes and cancellations are only suggested, never executed; invoices are queried, never re-issued or tax-advised.",
+          tags=["order", "pedido", "cancelar", "factura", "invoice"], case_type="OTHER", platform="Miravia", score=0.9),
+    _item("KN-CS-LOGISTICS", "CUCO-CS-SOP", "Logistics: tracking, delay and delivered-not-received",
+          "Report carrier, tracking number and the latest timestamped event; never promise a delivery date; signed-but-not-received, lost or stolen shipments force escalation with signature/POD evidence.",
+          tags=["logistics", "envio", "tracking", "retraso", "dnr"], case_type="OTHER", platform="Miravia", score=0.88),
+    _item("KN-CS-AFTERSALES", "CUCO-CS-SOP", "After-sales: damage, fault, missing and warranty",
+          "Collect outer packaging, logistics label and item photos/video in one request; for high-value items verify the serial number; output preliminary warranty eligibility only, never the final decision.",
+          tags=["aftersales", "garantia", "defectuoso", "damaged", "warranty"], case_type="OTHER", platform="Miravia", score=0.87),
+    _item("KN-CS-REFUND", "CUCO-CS-SOP", "Refund SOP",
+          "Distinguish refund request from progress check; explain the process and collect reason/evidence; never approve, fix the amount or promise an arrival date — partial refunds and anomalies always escalate.",
+          tags=["refund", "reembolso", "refund"], case_type="OTHER", platform="Miravia", score=0.86),
+    _item("KN-CS-RETURN", "CUCO-CS-SOP", "Return SOP",
+          "Check order, delivery date and platform return rules; collect reason and item/package photos; give a preliminary eligibility answer and next steps, never promise free return or full refund on unclear rules.",
+          tags=["return", "devolucion", "return"], case_type="OTHER", platform="Miravia", score=0.85),
+    _item("KN-CS-COMPLAINT", "CUCO-CS-SOP", "Complaint and negative-review risk SOP",
+          "Acknowledge in neutral language, restate the facts, describe the verification action and the next update time; never argue or make review-withdrawal a condition; threats and negative-review risk escalate.",
+          tags=["complaint", "queja", "reclamacion", "review"], case_type="OTHER", platform="Miravia", score=0.84),
+    _item("KN-CS-DISPUTE", "CUCO-CS-SOP", "Dispute, chargeback and fraud SOP",
+          "Record the platform deadline immediately, freeze normal replies, assemble evidence in time order and prepare a gap list and proposed stance; never auto-submit, admit liability, refund or accuse the customer — always escalate.",
+          tags=["dispute", "chargeback", "fraude", "disputa"], case_type="DISPUTE", platform="Miravia", score=0.83),
+    _item("KN-CS-COMPLIANCE", "CUCO-CS-SOP", "Compliance: tax, legal, safety and privacy SOP",
+          "Only quote approved public wording; collect the minimum necessary information; never give tax/legal conclusions or send internal certificates or personal data — route to the specialist owner, escalate immediately for safety or breach.",
+          tags=["compliance", "legal", "vat", "seguridad", "privacy"], case_type="OTHER", platform="Miravia", score=0.82),
+    _item("KN-CS-ACCOUNT", "CUCO-CS-SOP", "Account: login, address, privacy and anomalies",
+          "Only request the minimum platform-approved verification fields; give safe in-platform steps; never ask for passwords, full card details or off-platform codes; suspected takeover or privacy requests escalate.",
+          tags=["account", "cuenta", "acceso", "privacy"], case_type="OTHER", platform="Miravia", score=0.81),
+    _item("KN-CS-HIGHVALUE", "CUCO-CS-POLICIES", "High-value product escalation policy",
+          "Nintendo Switch 2, PS5 and refurbished iPhone are high-value: missing-item, swap, serial-number or authenticity disputes raise risk to L4 and require manager escalation.",
+          tags=["policy", "high-value", "ns2", "ps5", "iphone"], case_type="OTHER", platform="Miravia", score=0.85),
+    _item("KN-CS-TEMPLATE", "CUCO-CS-TEMPLATES", "Approved reply template (acknowledge + verify)",
+          "Sample approved wording: 'Thanks for your message. We are verifying your order and will get back to you shortly.' Templates are adjustable but never override company policy.",
+          tags=["template", "reply", "approved"], case_type="OTHER", platform="Miravia", score=0.8),
+    _item("KN-CS-PRODUCT", "CUCO-CS-PRODUCTS", "Product card: Nintendo Switch 2 / PS5 / refurbished iPhone",
+          "For NS2/PS5 state version, new/refurbished, shipping method and warranty; for refurbished iPhone state grade, eSIM/carrier compatibility, battery health and 12-month warranty as actually promised.",
+          tags=["product", "ns2", "ps5", "iphone", "warranty"], case_type="OTHER", platform="Miravia", score=0.82),
 ]
 
 
@@ -132,6 +180,7 @@ class MockWeKnoraClient(WeKnoraClient):
             "CUCO-SOP", "CUCO-MIRAVIA-RULES", "CUCO-ALIEXPRESS-RULES", "CUCO-RETURNS",
             "CUCO-REFUNDS", "CUCO-DISPUTES", "CUCO-APPROVAL-POLICIES", "CUCO-RISK-POLICIES",
             "CUCO-APPROVED-CASES", "CUCO-LESSONS",
+            "CUCO-CS-SOP", "CUCO-CS-POLICIES", "CUCO-CS-TEMPLATES", "CUCO-CS-PRODUCTS",
         ]
         return [
             KnowledgeBase(
@@ -248,6 +297,17 @@ class MockWeKnoraClient(WeKnoraClient):
             )
             self._published[request.payload_hash] = result
         return result
+
+    def create_manual_knowledge(self, request: ManualKnowledgeRequest) -> OperationResult:
+        op_id = self._next_operation_id()
+        if "FAIL" in (request.title + request.content).upper():
+            self._failed.add(op_id)
+            return OperationResult(operation_id=op_id, status="FAILED", message="mock failure")
+        return OperationResult(
+            operation_id=op_id,
+            status="SUCCEEDED",
+            external_knowledge_id=f"KN-MANUAL-{op_id}",
+        )
 
     def get_operation_status(self, operation_id: str) -> OperationStatus:
         if operation_id in self._failed:

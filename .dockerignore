@@ -1,0 +1,23 @@
+# Applied to the backend build (context = repository root).
+.git/
+.gitignore
+README.md
+docs/
+scripts/
+logs/
+data/
+.env
+
+# Backend runtime artifacts — never baked into the image.
+backend/.venv/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/data/
+backend/logs/
+backend/tests/
+
+# Frontend is built by its own Dockerfile/context.
+frontend/

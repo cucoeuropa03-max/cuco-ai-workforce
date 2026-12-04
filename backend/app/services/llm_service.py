@@ -263,16 +263,16 @@ class LLMService:
     # ---- traces / usage / safety ------------------------------------------
 
     def list_traces(self, db: Session, *, skip: int = 0, limit: int = 50) -> list[LLMTraceRead]:
-        return [LLMTraceRead.model_validate(t) for t in self._traces.list(db, skip=skip, limit=limit)]
+        return [self._trace_read(t) for t in self._traces.list(db, skip=skip, limit=limit)]
 
     def get_trace(self, db: Session, trace_id: int) -> LLMTraceRead:
         trace = self._traces.get(db, trace_id)
         if trace is None:
             raise NotFoundError("LLMTrace", trace_id)
-        return LLMTraceRead.model_validate(trace)
+        return self._trace_read(trace)
 
     def list_usage(self, db: Session, *, skip: int = 0, limit: int = 50) -> list[LLMUsageRead]:
-        return [LLMUsageRead.model_validate(u) for u in self._usage.list(db, skip=skip, limit=limit)]
+        return [self._usage_read(u) for u in self._usage.list(db, skip=skip, limit=limit)]
 
     def usage_summary(self, db: Session) -> LLMUsageSummary:
         agg = self._usage.aggregate(db)
@@ -285,7 +285,7 @@ class LLMService:
 
     def list_safety_events(self, db: Session, *, skip: int = 0,
                            limit: int = 50) -> list[LLMSafetyEventRead]:
-        return [LLMSafetyEventRead.model_validate(e) for e in self._safety.list(db, skip=skip, limit=limit)]
+        return [self._safety_event_read(e) for e in self._safety.list(db, skip=skip, limit=limit)]
 
     # ---- helpers ----------------------------------------------------------
 
@@ -371,4 +371,62 @@ class LLMService:
             effective_at=t.effective_at,
             created_at=t.created_at,
             version=t.version,
+        )
+
+    @staticmethod
+    def _trace_read(t) -> LLMTraceRead:
+        return LLMTraceRead(
+            id=t.id,
+            trace_id=t.trace_id,
+            request_id=t.request_id,
+            case_id=t.case_id,
+            agent_id=t.agent_id,
+            task_type=t.task_type,
+            provider=t.provider,
+            model_id=t.model_id,
+            prompt_template_version=t.prompt_template_version,
+            schema_valid=t.schema_valid,
+            governance_valid=t.governance_valid,
+            citations_valid=t.citations_valid,
+            security_flags=t.security_flags,
+            fallback_chain=t.fallback_chain,
+            started_at=t.started_at,
+            completed_at=t.completed_at,
+            status=t.status,
+            error_code=t.error_code,
+        )
+
+    @staticmethod
+    def _usage_read(u) -> LLMUsageRead:
+        return LLMUsageRead(
+            id=u.id,
+            request_id=u.request_id,
+            trace_id=u.trace_id,
+            provider=u.provider,
+            model_id=u.model_id,
+            agent_id=u.agent_id,
+            case_id=u.case_id,
+            task_type=u.task_type,
+            input_tokens=u.input_tokens,
+            output_tokens=u.output_tokens,
+            cached_tokens=u.cached_tokens,
+            estimated_cost=u.estimated_cost,
+            currency=u.currency,
+            latency_ms=u.latency_ms,
+            status=u.status.value,
+            fallback_used=u.fallback_used,
+        )
+
+    @staticmethod
+    def _safety_event_read(e) -> LLMSafetyEventRead:
+        return LLMSafetyEventRead(
+            id=e.id,
+            trace_id=e.trace_id,
+            request_id=e.request_id,
+            case_id=e.case_id,
+            agent_id=e.agent_id,
+            event_type=e.event_type.value,
+            severity=e.severity,
+            description=e.description,
+            created_at=e.created_at,
         )

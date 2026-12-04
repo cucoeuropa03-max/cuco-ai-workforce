@@ -111,6 +111,16 @@ class PublishRequest(BaseModel):
     published_by: str | None = None
 
 
+class ManualKnowledgeRequest(BaseModel):
+    """A human-approved Q&A note written into a WeKnora knowledge base."""
+
+    knowledge_base_id: str
+    title: str
+    content: str
+    status: str = "publish"  # draft | publish
+    channel: str = "api"
+
+
 class OperationResult(BaseModel):
     operation_id: str
     status: str  # SUCCEEDED / FAILED / PENDING

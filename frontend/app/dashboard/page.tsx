@@ -22,8 +22,8 @@ export default function DashboardPage() {
     let cancelled = false;
     setLoading(true);
     Promise.all([
-      listCases({ limit: 500 }),
-      listTasks({ limit: 500 }),
+      listCases({ limit: 200 }),
+      listTasks({ limit: 200 }),
       listAudit({ limit: 10 }),
       listAgents({ limit: 200 }),
       listApprovals({ limit: 200 }),

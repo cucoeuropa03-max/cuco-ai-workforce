@@ -108,6 +108,14 @@ _AGENT_SPECS = [
         "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW", "LESSON_VIEW", "LESSON_CREATE"],
         "kpis": ["Dispute Cases", "Evidence Packages", "Overdue Disputes"],
     },
+    {
+        "code": "AGT-CS", "name": "Customer Service Agent", "department": "Customer Service", "manager": "AGT-COO",
+        "description": "Replies to customer messages across e-commerce platforms (pre-sale, order, logistics, after-sales). Human-in-the-loop: drafts replies, never sends or executes without approval.",
+        "responsibilities": ["Customer Messaging", "Order Status Lookup", "Logistics Tracking", "Evidence Collection", "Reply Drafting", "Escalation"],
+        "restrictions": ["Cannot send messages without human approval", "Cannot approve refunds, compensation or reships", "Cannot modify or cancel orders", "Cannot fabricate information", "Cannot decide tax, legal, payment or fraud issues"],
+        "permissions": ["CASE_VIEW", "CASE_CREATE", "TASK_CREATE", "KNOWLEDGE_VIEW", "LESSON_VIEW", "LESSON_CREATE"],
+        "kpis": ["First Response Time", "Customer Messages", "Escalation Rate", "Approval Adherence"],
+    },
 ]
 
 
@@ -124,19 +132,24 @@ def _risk(i: int) -> RiskLevel:
 
 
 def _seed_permissions(db: Session) -> None:
-    if db.scalar(select(func.count()).select_from(Permission)) > 0:
-        return
+    # Idempotent: add any permission that is missing, keep existing ones intact.
+    existing = {p.permission_code for p in db.scalars(select(Permission))}
     for code, name, description in _PERMISSIONS:
+        if code in existing:
+            continue
         db.add(Permission(permission_code=code, name=name, description=description))
     db.flush()
 
 
 def _seed_agents(db: Session) -> dict[str, Employee]:
-    if db.scalar(select(func.count()).select_from(Employee)) > 0:
-        return {}
+    # Idempotent: create any agent that is missing, keep existing ones intact.
     perm_by_code = {p.permission_code: p for p in db.scalars(select(Permission))}
-    agents: dict[str, Employee] = {}
+    agents: dict[str, Employee] = {
+        e.employee_code: e for e in db.scalars(select(Employee))
+    }
     for spec in _AGENT_SPECS:
+        if spec["code"] in agents:
+            continue
         agent = Employee(
             employee_code=spec["code"],
             name=spec["name"],
@@ -159,11 +172,16 @@ def _seed_agents(db: Session) -> dict[str, Employee]:
 
 
 def _seed_kpis(db: Session, agents: dict[str, Employee]) -> None:
-    if not agents or db.scalar(select(func.count()).select_from(KpiDefinition)) > 0:
+    if not agents:
         return
     for spec in _AGENT_SPECS:
         agent = agents[spec["code"]]
+        existing = {
+            k.name for k in db.scalars(select(KpiDefinition).where(KpiDefinition.employee_id == agent.id))
+        }
         for kpi_name in spec["kpis"]:
+            if kpi_name in existing:
+                continue
             db.add(
                 KpiDefinition(
                     employee_id=agent.id, name=kpi_name, description=f"KPI: {kpi_name}"
@@ -764,6 +782,106 @@ def _seed_operations(db: Session) -> None:
                                  allowed_interactions=interactions, enabled=True))
 
 
+def _seed_worker_approver(db: Session) -> None:
+    """Ensure the worker's designated human approver exists (idempotent).
+
+    Reads WORKER_APPROVER_EMAIL / WORKER_APPROVER_CODE from settings. The
+    approver is a HumanUser with role APPROVER who receives approval requests
+    and whose decisions the autonomous worker acts on.
+    """
+    from app.core.config import settings
+    from app.models.enums import HumanChannelCode, HumanRole
+    from app.models.human_channel_identity import HumanChannelIdentity
+    from app.models.human_user import HumanUser
+
+    email = (settings.WORKER_APPROVER_EMAIL or "").strip()
+    code = (settings.WORKER_APPROVER_CODE or "").strip() or "LILI"
+    if not email:
+        return
+
+    user = db.scalar(
+        select(HumanUser).where((HumanUser.email == email) | (HumanUser.user_code == code))
+    )
+    if user is not None:
+        return
+
+    try:
+        role = HumanRole(settings.WORKER_APPROVER_ROLE)
+    except ValueError:
+        role = HumanRole.APPROVER
+
+    user = HumanUser(
+        user_code=code,
+        name=code.title(),
+        email=email,
+        role=role,
+        status="ACTIVE",
+        timezone="Europe/Madrid",
+        approval_rights={"approval_types": [
+            "EXECUTION_APPROVAL", "BROWSER_EXTERNAL_MESSAGE_APPROVAL",
+            "RETURN_APPROVAL", "REFUND_APPROVAL", "DISPUTE_APPROVAL",
+            "KNOWLEDGE_APPROVAL",
+        ]},
+        notification_preferences={"channels": ["internal", "email"]},
+    )
+    db.add(user)
+    db.flush()
+    db.add(HumanChannelIdentity(
+        human_user_id=user.id, channel_code=HumanChannelCode.INTERNAL,
+        external_identity=code, is_primary=True, enabled=True,
+    ))
+    db.add(HumanChannelIdentity(
+        human_user_id=user.id, channel_code=HumanChannelCode.EMAIL,
+        external_identity=email, is_primary=False, enabled=True,
+    ))
+
+
+def _configure_llm_provider(db: Session) -> None:
+    """Re-point agent model policies at the active LLM provider.
+
+    Policies are seeded to the safe mock provider. When a real provider is
+    enabled (``LLM_MODE != MOCK``) this discovers its models and re-points every
+    policy whose primary provider is still mock at the provider's default model,
+    keeping mock as the fallback. Idempotent.
+    """
+    from app.core.config import settings
+    from app.integrations.llm.model_discovery import ModelDiscoveryService
+    from app.integrations.llm.provider_factory import default_provider_code
+    from app.models.agent_model_policy import AgentModelPolicy
+    from app.models.enums import LLMProviderCode
+    from app.repositories.llm import LLMModelConfigurationRepository
+
+    if (settings.LLM_MODE or "MOCK").strip().upper() == "MOCK":
+        return
+    try:
+        code = default_provider_code()
+    except Exception:
+        return
+    if code == LLMProviderCode.MOCK:
+        return
+
+    ModelDiscoveryService().discover(db, code)
+    db.commit()
+
+    if code == LLMProviderCode.DEEPSEEK:
+        default_model = settings.DEEPSEEK_DEFAULT_MODEL
+    else:
+        default_model = settings.ANTHROPIC_DEFAULT_MODEL
+    if not default_model:
+        models = LLMModelConfigurationRepository().list_by_provider(db, code.value)
+        if not models:
+            return
+        default_model = models[0].model_id
+
+    for policy in db.scalars(select(AgentModelPolicy)).all():
+        if (policy.primary_provider or "").lower() in ("", "mock"):
+            policy.primary_provider = code.value
+            policy.primary_model_id = default_model
+            policy.fallback_provider = "mock"
+            policy.fallback_model_id = "mock-balanced"
+    db.commit()
+
+
 def seed() -> None:
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
@@ -787,6 +905,8 @@ def seed() -> None:
         _seed_execution(db)
         _seed_marketplace(db)
         _seed_operations(db)
+        _seed_worker_approver(db)
+        _configure_llm_provider(db)
         db.commit()
 
     print("Seeded permissions, agents, KPIs, cases, tasks, audit logs, timeline, approvals, LLM layer, Human Interaction Hub, Execution Governance, Marketplace Interaction and Autonomous Operations Layers.")

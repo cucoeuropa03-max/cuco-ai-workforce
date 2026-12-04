@@ -19,6 +19,10 @@ function modeBadge(mode: string | undefined): "green" | "amber" | "red" {
   return "red";
 }
 
+// The real Cumora deployment (side-by-side). Override with
+// NEXT_PUBLIC_CUMORA_URL when hosted elsewhere.
+const CUMORA_URL = process.env.NEXT_PUBLIC_CUMORA_URL ?? "http://localhost:5181";
+
 export default function AgentOfficePage() {
   const { t } = useI18n();
   const [health, setHealth] = useState<{ mode: string; available: boolean } | null>(null);
@@ -63,6 +67,16 @@ export default function AgentOfficePage() {
   return (
     <div>
       <PageHeader title="Agent Office" description="Cumora collaboration layer (MOCK by default)." />
+
+      <a
+        href={CUMORA_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+      >
+        <span aria-hidden>◈</span> Open Cumora
+        <span className="text-slate-400" aria-hidden>↗</span>
+      </a>
 
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-4">
         <span className="text-sm font-medium text-slate-600">Cumora:</span>

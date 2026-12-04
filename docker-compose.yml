@@ -1,0 +1,46 @@
+# CUCO AI Workforce — one-command local stack.
+#
+#   docker compose up --build
+#
+#   Frontend  → http://localhost:3000
+#   Backend   → http://localhost:8000   (health: http://localhost:8000/health)
+#
+# The frontend calls the backend from the browser at http://localhost:8000,
+# so NEXT_PUBLIC_API_URL defaults to that host-mapped port.
+# Requires a `.env` at the repository root (copy `.env.example` if missing).
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cuco-backend
+    env_file:
+      - .env
+    environment:
+      APP_ENV: development
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=5).status == 200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    container_name: cuco-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

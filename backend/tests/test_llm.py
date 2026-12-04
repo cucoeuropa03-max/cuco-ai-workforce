@@ -374,6 +374,42 @@ def test_llm_models_endpoint(client):
     assert isinstance(resp.json(), list)
 
 
+def test_llm_traces_usage_safety_endpoints_serialize(client, db_engine):
+    """Regression: the trace/usage/safety endpoints must serialize ORM rows
+    (they previously 500'd by passing SQLAlchemy objects to model_validate)."""
+    from app.models.enums import LLMSafetyEventType, LLMTraceStatus, LLMUsageStatus
+    from app.models.llm_safety_event import LLMSafetyEvent
+    from app.models.llm_trace import LLMTrace
+    from app.models.llm_usage_record import LLMUsageRecord
+
+    with Session(db_engine) as db:
+        db.add(LLMTrace(trace_id="trace-reg", request_id="req-reg",
+                        status=LLMTraceStatus.COMPLETED))
+        db.add(LLMUsageRecord(request_id="req-reg", trace_id="trace-reg",
+                              provider="mock", model_id="mock-fast",
+                              status=LLMUsageStatus.SUCCESS))
+        db.add(LLMSafetyEvent(trace_id="trace-reg", request_id="req-reg",
+                              event_type=LLMSafetyEventType.KNOWLEDGE_CONFLICT,
+                              severity="HIGH", description="regression"))
+        db.commit()
+
+    traces = client.get("/api/v1/llm/traces")
+    assert traces.status_code == 200
+    assert any(t["trace_id"] == "trace-reg" for t in traces.json())
+    assert all(isinstance(t["status"], str) for t in traces.json())
+
+    usage = client.get("/api/v1/llm/usage")
+    assert usage.status_code == 200
+    assert any(u["trace_id"] == "trace-reg" and u["status"] == "SUCCESS"
+               for u in usage.json())
+
+    safety = client.get("/api/v1/llm/safety-events")
+    assert safety.status_code == 200
+    assert any(e["trace_id"] == "trace-reg"
+               and e["event_type"] == "KNOWLEDGE_CONFLICT"
+               for e in safety.json())
+
+
 def test_tool_governance_default_disabled():
     # Tools are disabled by default in settings.
     assert settings.LLM_ENABLE_TOOLS is False

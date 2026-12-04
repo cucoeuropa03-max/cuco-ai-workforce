@@ -1,4 +1,9 @@
 import type {
+  CsConversation,
+  CsMetrics,
+  CsStatusResponse,
+} from "@/types/cs";
+import type {
   AgentCapabilities,
   AgentKnowledgeScope,
   AgentTimeline,
@@ -91,7 +96,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let detail = `API ${path} failed (${res.status})`;
     try {
       const body = await res.json();
-      if (body?.detail) detail = body.detail;
+      if (body?.detail) {
+        detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      }
     } catch {
       /* ignore */
     }
@@ -117,6 +124,9 @@ export const api = {
   },
   put<T>(path: string, body?: unknown): Promise<T> {
     return request<T>(path, jsonInit("PUT", body));
+  },
+  patch<T>(path: string, body?: unknown): Promise<T> {
+    return request<T>(path, jsonInit("PATCH", body));
   },
 };
 
@@ -501,4 +511,58 @@ export function listOperationalPlans() {
 }
 export function getOperationsQueues() {
   return api.get<Record<string, number>>("/api/v1/operations/queues");
+}
+
+// ---- Customer Service workbench (agent.tiojose.es) ----
+export function getCsStatus() {
+  return api.get<CsStatusResponse>("/api/v1/cs/status");
+}
+export function getCsMetrics() {
+  return api.get<CsMetrics>("/api/v1/cs/metrics");
+}
+export function listCsConversations(params?: Record<string, QueryValue>) {
+  return api.get<{ items: CsConversation[]; total: number }>(
+    `/api/v1/cs/conversations${buildQuery(params)}`,
+  );
+}
+export function getCsConversation(id: number) {
+  return api.get<CsConversation>(`/api/v1/cs/conversations/${id}`);
+}
+export function createCsConversation(body: {
+  platform: string;
+  customer_name: string;
+  message: string;
+  language?: string;
+  order_reference?: string | null;
+  intent?: string | null;
+  assigned_to?: string | null;
+}) {
+  return api.post<CsConversation>("/api/v1/cs/conversations", body);
+}
+export function updateCsConversation(
+  id: number,
+  body: { status?: string; intent?: string | null; assigned_to?: string | null },
+) {
+  return api.patch<CsConversation>(`/api/v1/cs/conversations/${id}`, body);
+}
+export function draftCsReply(id: number) {
+  return api.post<{
+    conversation: CsConversation;
+    reply: CsConversation["latest_reply"];
+    knowledge_used: number;
+  }>(`/api/v1/cs/conversations/${id}/draft`);
+}
+export function markCsReplySent(
+  id: number,
+  body: { final_text: string; sent_by: string; reply_id?: number },
+) {
+  return api.post<{
+    conversation: CsConversation;
+    reply: CsConversation["latest_reply"];
+  }>(`/api/v1/cs/conversations/${id}/sent`, body);
+}
+export function syncCsReply(replyId: number) {
+  return api.post<CsConversation["latest_reply"]>(
+    `/api/v1/cs/replies/${replyId}/sync`,
+  );
 }

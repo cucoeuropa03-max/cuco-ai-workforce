@@ -30,6 +30,7 @@ export const zh = {
     execution: "执行治理",
     marketplace: "电商平台",
     operations: "运营中心",
+    customerService: "客服工作台",
   },
   pages: {
     dashboard: { title: "仪表盘", description: "案件、任务、AI 员工与最近活动概览。" },

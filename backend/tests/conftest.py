@@ -92,3 +92,16 @@ def seeded_org(db_engine):
         dsp = mk("AGT-DSP", "Dispute Agent", "Disputes", ["CASE_VIEW", "CASE_CREATE", "KNOWLEDGE_VIEW"], manager=coo)
         db.commit()
         return {"coo": coo.id, "ret": ret.id, "rfd": rfd.id, "dsp": dsp.id}
+
+
+@pytest.fixture(autouse=True)
+def _hermetic_weknora(monkeypatch):
+    """Tests always exercise the MOCK WeKnora client, independent of `.env`.
+
+    The real `.env` may set WEKNORA_MODE=REMOTE (pointing at a live instance),
+    which must not leak into the regression suite.
+    """
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "WEKNORA_MODE", "MOCK")
+    monkeypatch.setattr(settings, "WEKNORA_ENABLE_WRITE", False)

@@ -147,7 +147,13 @@ tasks, knowledge, learning) and integrate with external systems.
 
 ## Autonomous Operations (Phase 12) rules
 
-- **Do NOT create new AI agents** — only AI COO, Return, Refund and Dispute.
+- **Do NOT create new AI agents** — only AI COO, Return, Refund, Dispute and
+  Customer Service (AGT-CS).
+- **The Customer Service agent (AGT-CS) is human-in-the-loop only** — it drafts
+  replies to customer messages and never sends them, approves refunds/
+  compensation/reships, modifies orders, or decides tax/legal/payment/fraud
+  issues without an explicit human approval. Its SOP and knowledge live under
+  `knowledge/config/weknora_collections.yaml` (CUCO-CS-* scopes).
 - **The autonomous loop never bypasses** Approval, Execution Governance, Human
   Interaction Hub, Knowledge Governance, or the audit layer.
 - **No autonomous business approval** and **no automatic financial action**.
@@ -160,6 +166,26 @@ tasks, knowledge, learning) and integrate with external systems.
   policy/governance, marketplace-account and permission changes.
 - **After changing goals, contracts, or the operations config**, run the
   regression suite.
+
+## Autonomous Worker (background scheduler) rules
+
+The background worker (`backend/app/services/worker.py`) runs the loop
+`poll → LLM draft → human approval → deterministic execution`. These rules
+bound what it may automate:
+
+- **The worker only automates two things** — (1) generating a draft/
+  recommendation through the governed LLM pipeline, and (2) executing a
+  human-approved plan through the deterministic service layer.
+- **The worker never approves or rejects** — a human decision is mandatory.
+- **The LLM never executes** — the LLM only drafts. After a human approves, a
+  deterministic state transition performs the exact approved action; the LLM is
+  not involved in the execution step.
+- **The worker never bypasses** Approval, Execution Governance, Human
+  Interaction Hub, Knowledge Governance, or the audit layer.
+- **No automatic financial, inventory, payment, dispute or refund execution** —
+  those remain off-limits regardless of approval state.
+- **The worker is opt-in** (`WORKER_ENABLED=true`) and disabled by default.
+- **After changing the worker loop or its config**, run the regression suite.
 
 ## Architecture rules
 

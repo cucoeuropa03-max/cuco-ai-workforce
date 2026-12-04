@@ -7,6 +7,7 @@ from app.models.agent_timeline import AgentTimeline
 from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.case import Case
+from app.models.cs import CsConversation, CsReply
 from app.models.employee import Employee
 from app.models.enums import (
     AgentActivityType,
@@ -296,6 +297,8 @@ __all__ = [
     "MarketplaceState",
     "MarketplaceEvent",
     "MarketplaceSelector",
+    "CsConversation",
+    "CsReply",
     "MarketplacePlatform",
     "MarketplaceSkillDomain",
     "MarketplaceChangeType",

@@ -16,6 +16,7 @@ from app.integrations.weknora.models import (
     DraftRequest,
     KnowledgeBase,
     KnowledgeItem,
+    ManualKnowledgeRequest,
     OperationResult,
     OperationStatus,
     PublishRequest,
@@ -75,4 +76,7 @@ class MCPWeKnoraClient(WeKnoraClient):
         self._unsupported()
 
     def get_operation_status(self, operation_id: str) -> OperationStatus:
+        self._unsupported()
+
+    def create_manual_knowledge(self, request: ManualKnowledgeRequest) -> OperationResult:
         self._unsupported()

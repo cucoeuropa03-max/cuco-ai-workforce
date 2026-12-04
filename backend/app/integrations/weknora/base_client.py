@@ -15,6 +15,7 @@ from app.integrations.weknora.models import (
     DraftRequest,
     KnowledgeBase,
     KnowledgeItem,
+    ManualKnowledgeRequest,
     OperationResult,
     OperationStatus,
     PublishRequest,
@@ -58,6 +59,10 @@ class WeKnoraClient(ABC):
     @abstractmethod
     def get_operation_status(self, operation_id: str) -> OperationStatus: ...
 
+    @abstractmethod
+    def create_manual_knowledge(self, request: ManualKnowledgeRequest) -> OperationResult:
+        """Write a human-approved Q&A note into a knowledge base."""
+
 
 class DisabledWeKnoraClient(WeKnoraClient):
     """Used when ``WEKNORA_MODE=DISABLED``.
@@ -100,4 +105,7 @@ class DisabledWeKnoraClient(WeKnoraClient):
         raise UnsupportedOperationError("Knowledge writes are disabled")
 
     def get_operation_status(self, operation_id: str) -> OperationStatus:
+        raise UnsupportedOperationError("Knowledge writes are disabled")
+
+    def create_manual_knowledge(self, request: ManualKnowledgeRequest) -> OperationResult:
         raise UnsupportedOperationError("Knowledge writes are disabled")

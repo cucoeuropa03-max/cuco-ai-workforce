@@ -93,7 +93,7 @@ def test_weknora_health(client):
 def test_weknora_knowledge_bases(client):
     resp = client.get("/api/v1/integrations/weknora/knowledge-bases")
     assert resp.status_code == 200
-    assert len(resp.json()) == 10
+    assert len(resp.json()) == 14
 
 
 # ---- scope enforcement ----------------------------------------------------
@@ -132,7 +132,7 @@ def test_dispute_agent_accesses_dispute(client, knowledge_org):
 def test_coo_accesses_all_scopes(client, knowledge_org):
     resp = _search(client, knowledge_org["coo"], "return")
     assert resp.status_code == 200
-    assert len(resp.json()["applied_scopes"]) == 10
+    assert len(resp.json()["applied_scopes"]) == 14
 
 
 # ---- status classification ------------------------------------------------

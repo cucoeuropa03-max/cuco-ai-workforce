@@ -3,6 +3,7 @@
 Run with:  uvicorn app.main:app --app-dir backend --reload
 """
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,10 +25,30 @@ from app.services.errors import (
 setup_logging()
 logger = logging.getLogger(__name__)
 
+_worker = None
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Start/stop the autonomous worker alongside the API process."""
+    global _worker
+    if settings.WORKER_ENABLED:
+        from app.services.worker import AutonomousWorker
+
+        _worker = AutonomousWorker()
+        _worker.start()
+        logger.info("autonomous worker enabled (approver=%s)", settings.WORKER_APPROVER_EMAIL)
+    yield
+    if _worker is not None:
+        _worker.stop()
+        _worker = None
+
+
 app = FastAPI(
     title=settings.APP_NAME,
     version="0.7.0",
     description="CUCO AI Workforce — Phase 7 Cumora Agent Office & Executive Dashboard.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(RequestContextMiddleware)

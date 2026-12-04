@@ -146,3 +146,64 @@ collections:
     writable: true
     requires_approval: true
     description: "Approved lessons distilled from resolved cases."
+
+  # ---- Customer Service (AGT-CS) knowledge domains --------------------------
+  # Sourced from the customer-service SOP and training material under
+  #   ../知识库 (Cuco国内客服入职培训 + Miravia AI Customer Service SOP).
+  # Human-in-the-loop: the CS agent drafts replies, never sends or executes.
+
+  - local_scope_code: CUCO-CS-SOP
+    display_name: "Customer Service SOP"
+    external_workspace_id: ""
+    external_knowledge_base_id: "39f05ffa-71aa-4589-ac60-29018beda152"
+    allowed_agents: [AGT-CS, AGT-COO]
+    allowed_case_types: [OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh, fr, pt, it]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Customer-service standard operating procedures: intent classification, order verification, SOP routing, evidence collection, reply drafting and escalation."
+
+  - local_scope_code: CUCO-CS-POLICIES
+    display_name: "Customer Service Policies"
+    external_workspace_id: ""
+    external_knowledge_base_id: "39f05ffa-71aa-4589-ac60-29018beda152"
+    allowed_agents: [AGT-CS, AGT-COO]
+    allowed_case_types: [OTHER, RETURN, REFUND, DISPUTE]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh, fr, pt, it]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Platform, return, refund, warranty and invoice policies that bind customer-service replies."
+
+  - local_scope_code: CUCO-CS-TEMPLATES
+    display_name: "Customer Service Reply Templates"
+    external_workspace_id: ""
+    external_knowledge_base_id: "39f05ffa-71aa-4589-ac60-29018beda152"
+    allowed_agents: [AGT-CS, AGT-COO]
+    allowed_case_types: [OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh, fr, pt, it]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Human-approved multilingual reply templates for common customer questions."
+
+  - local_scope_code: CUCO-CS-PRODUCTS
+    display_name: "Customer Service Product Knowledge"
+    external_workspace_id: ""
+    external_knowledge_base_id: "39f05ffa-71aa-4589-ac60-29018beda152"
+    allowed_agents: [AGT-CS, AGT-COO]
+    allowed_case_types: [OTHER]
+    allowed_platforms: [Miravia, AliExpress, Odoo, Manual]
+    allowed_languages: [es, en, zh, fr, pt, it]
+    minimum_status: APPROVED
+    searchable: true
+    writable: true
+    requires_approval: true
+    description: "Verified product cards (Nintendo Switch 2, PS5, refurbished iPhone, Apple accessories, fans/appliances) for accurate pre-sale and after-sales answers."

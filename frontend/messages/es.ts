@@ -32,6 +32,7 @@ export const es: Translations = {
     execution: "Ejecución",
     marketplace: "Marketplace",
     operations: "Operaciones",
+    customerService: "Atención al cliente",
   },
   pages: {
     dashboard: { title: "Panel", description: "Resumen de casos, tareas, empleados IA y actividad reciente." },

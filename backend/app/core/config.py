@@ -23,6 +23,17 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     APP_SECRET: str = "change-me"
 
+    # Feature modules exposed by this deployment. "customer_service" limits the
+    # platform to the customer-service workbench (agent.tiojose.es default).
+    # Use "all" to expose every phase.
+    APP_MODULES: str = "all"
+
+    # Customer-service workbench (agent.tiojose.es).
+    # These are deep links only: the reply is still written by a human inside
+    # the marketplace seller backend — the platform never sends it.
+    MIRAVIA_SELLER_URL: str = "https://seller.miravia.es/"
+    ALIEXPRESS_SELLER_URL: str = "https://csp.aliexpress.com/"
+
     # Database
     DATABASE_URL: str = "sqlite:///./data/cuco.db"
 
@@ -93,6 +104,19 @@ class Settings(BaseSettings):
     BROWSER_DEFAULT_HEADED: bool = True
     BROWSER_PROFILE_REUSE: bool = False
 
+    # Autonomous worker (background scheduler) — the loop that drives AI
+    # employees through draft → human approval → deterministic execution.
+    # Disabled by default; enable with WORKER_ENABLED=true. The worker only
+    # automates drafting and the deterministic execution of a human-approved
+    # plan — it never approves and never lets the LLM execute.
+    WORKER_ENABLED: bool = False
+    WORKER_POLL_INTERVAL_SECONDS: int = 60
+    WORKER_MAX_PER_TICK: int = 5
+    WORKER_APPROVER_EMAIL: str = ""
+    WORKER_APPROVER_CODE: str = "LILI"
+    WORKER_APPROVER_ROLE: str = "APPROVER"
+
+
     # Integrations (reserved for future phases — not used in Phase 0)
     WEKNORA_URL: str = ""
     CUMORA_URL: str = ""
@@ -110,6 +134,12 @@ class Settings(BaseSettings):
     WEKNORA_MAX_RETRIES: int = 2
     WEKNORA_VERIFY_SSL: bool = True
     WEKNORA_DEFAULT_LANGUAGE: str = "es"
+    # CUCO knowledge base used by the customer-service workbench.
+    WEKNORA_KB_ID: str = "39f05ffa-71aa-4589-ac60-29018beda152"
+    # A reply becomes knowledge only AFTER a human marks it as sent from the
+    # marketplace seller backend. A draft is never written to the KB.
+    WEKNORA_AUTO_SYNC_REPLIES: bool = True
+    WEKNORA_SYNC_STATUS: str = "publish"  # manual-knowledge status: draft | publish
     # Write access is OFF by default and must be explicitly enabled before any
     # controlled publication may reach the WeKnora write API.
     WEKNORA_ENABLE_WRITE: bool = False
@@ -135,6 +165,20 @@ class Settings(BaseSettings):
         case_sensitive=True,
         extra="ignore",
     )
+
+    @property
+    def enabled_modules(self) -> set[str]:
+        """Parsed APP_MODULES. Empty/unknown values fall back to customer service."""
+        modules = {
+            m.strip().lower() for m in (self.APP_MODULES or "").split(",") if m.strip()
+        }
+        if not modules or "all" in modules:
+            return {"all"}
+        return modules
+
+    def module_enabled(self, name: str) -> bool:
+        modules = self.enabled_modules
+        return "all" in modules or name.lower() in modules
 
     @property
     def resolved_database_url(self) -> str:
