@@ -22,6 +22,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/customer-service", request.url));
   }
 
+  // Health probes are public so Container Apps can check the service.
+  if (path === "/healthz" || path === "/api/health") {
+    return NextResponse.next();
+  }
+
   const user = process.env.BASIC_AUTH_USER;
   const password = process.env.BASIC_AUTH_PASSWORD;
   if (!user || !password) {
