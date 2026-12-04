@@ -1,7 +1,7 @@
 """Aggregates all API routers."""
 from fastapi import APIRouter
 
-from app.core.config import settings
+from app.core.config import settings as app_settings
 from app.api.endpoints import (
     agent_office,
     agents,
@@ -35,7 +35,7 @@ from app.api.endpoints import (
 )
 
 api_router = APIRouter()
-_FULL_PLATFORM = settings.module_enabled("all")
+_FULL_PLATFORM = app_settings.module_enabled("all")
 
 # Health check is always public so container health probes work.
 api_router.include_router(health.router)
