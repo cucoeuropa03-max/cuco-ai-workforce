@@ -27,6 +27,16 @@ export default function TopBar() {
         <LocaleSwitcher />
         <button
           type="button"
+          onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST" });
+            window.location.href = "/login";
+          }}
+          className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-600 transition hover:bg-slate-100"
+        >
+          退出
+        </button>
+        <button
+          type="button"
           aria-label={t("common.notifications")}
           className="relative rounded-md p-2 text-slate-500 transition hover:bg-slate-100"
         >
