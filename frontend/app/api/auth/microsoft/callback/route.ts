@@ -62,23 +62,51 @@ export async function GET(request: Request) {
   if (!tokenResponse.ok) {
     return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
   }
-  const tokens = (await tokenResponse.json()) as { access_token?: string };
-  if (!tokens.access_token) {
-    return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+  const tokens = (await tokenResponse.json()) as {
+    access_token?: string;
+    id_token?: string;
+  };
+
+  // Prefer the ID token returned by Microsoft to this client: it needs no
+  // extra Graph permission and carries the signed-in UPN/email.
+  let email = "";
+  if (tokens.id_token) {
+    try {
+      const payload = JSON.parse(
+        Buffer.from(tokens.id_token.split(".")[1], "base64url").toString("utf8"),
+      ) as {
+        aud?: string;
+        tid?: string;
+        email?: string;
+        preferred_username?: string;
+        upn?: string;
+      };
+      if (payload.aud && payload.aud !== clientId) {
+        return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+      }
+      if (payload.tid && payload.tid !== tenant) {
+        return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+      }
+      email = (payload.email ?? payload.preferred_username ?? payload.upn ?? "").toLowerCase();
+    } catch {
+      email = "";
+    }
   }
 
-  const profileResponse = await fetch(
-    "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName",
-    { headers: { Authorization: `Bearer ${tokens.access_token}` } },
-  );
-  if (!profileResponse.ok) {
-    return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+  if (!email && tokens.access_token) {
+    const profileResponse = await fetch(
+      "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName",
+      { headers: { Authorization: `Bearer ${tokens.access_token}` } },
+    );
+    if (profileResponse.ok) {
+      const profile = (await profileResponse.json()) as {
+        mail?: string | null;
+        userPrincipalName?: string | null;
+      };
+      email = (profile.mail ?? profile.userPrincipalName ?? "").toLowerCase();
+    }
   }
-  const profile = (await profileResponse.json()) as {
-    mail?: string | null;
-    userPrincipalName?: string | null;
-  };
-  const email = (profile.mail ?? profile.userPrincipalName ?? "").toLowerCase();
+
   if (!email || !emailAllowed(email)) {
     return NextResponse.redirect(new URL("/login?error=forbidden", request.url));
   }
