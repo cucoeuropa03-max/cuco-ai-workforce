@@ -5,6 +5,7 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE,
 } from "@/lib/auth";
+import { publicUrl } from "@/lib/public-url";
 
 function emailAllowed(email: string): boolean {
   const normalized = email.trim().toLowerCase();
@@ -34,15 +35,15 @@ export async function GET(request: Request) {
   const authSecret = process.env.AUTH_SECRET ?? "";
 
   if (!code || !state || !expectedState || state !== expectedState) {
-    return NextResponse.redirect(new URL("/login?error=state", request.url));
+    return NextResponse.redirect(publicUrl(request, "/login?error=state"));
   }
   if (!clientId || !clientSecret || !tenant || !authSecret) {
-    return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+    return NextResponse.redirect(publicUrl(request, "/login?error=microsoft"));
   }
 
   const redirectUri =
     process.env.AZURE_AD_REDIRECT_URI ??
-    `${url.origin}/api/auth/microsoft/callback`;
+    `${publicUrl(request, "/").origin}/api/auth/microsoft/callback`;
 
   const tokenResponse = await fetch(
     `https://login.microsoftonline.com/${encodeURIComponent(tenant)}/oauth2/v2.0/token`,
@@ -60,7 +61,7 @@ export async function GET(request: Request) {
     },
   );
   if (!tokenResponse.ok) {
-    return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+    return NextResponse.redirect(publicUrl(request, "/login?error=microsoft"));
   }
   const tokens = (await tokenResponse.json()) as {
     access_token?: string;
@@ -82,10 +83,10 @@ export async function GET(request: Request) {
         upn?: string;
       };
       if (payload.aud && payload.aud !== clientId) {
-        return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+        return NextResponse.redirect(publicUrl(request, "/login?error=microsoft"));
       }
       if (payload.tid && payload.tid !== tenant) {
-        return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+        return NextResponse.redirect(publicUrl(request, "/login?error=microsoft"));
       }
       email = (payload.email ?? payload.preferred_username ?? payload.upn ?? "").toLowerCase();
     } catch {
@@ -108,11 +109,11 @@ export async function GET(request: Request) {
   }
 
   if (!email || !emailAllowed(email)) {
-    return NextResponse.redirect(new URL("/login?error=forbidden", request.url));
+    return NextResponse.redirect(publicUrl(request, "/login?error=forbidden"));
   }
 
   const token = await createSessionToken(email, authSecret);
-  const response = NextResponse.redirect(new URL("/customer-service", request.url));
+  const response = NextResponse.redirect(publicUrl(request, "/customer-service"));
   response.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

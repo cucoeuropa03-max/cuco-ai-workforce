@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE } from "@/lib/auth";
+import { publicUrl } from "@/lib/public-url";
 
 export async function GET(request: Request) {
   const clientId = process.env.AZURE_AD_CLIENT_ID;
   const tenant = process.env.AZURE_AD_TENANT_ID;
   const secret = process.env.AUTH_SECRET;
   if (!clientId || !tenant || !secret) {
-    return NextResponse.redirect(new URL("/login?error=microsoft", request.url));
+    return NextResponse.redirect(publicUrl(request, "/login?error=microsoft"));
   }
 
-  const origin = new URL(request.url).origin;
+  const origin = publicUrl(request, "/").origin;
   const redirectUri =
     process.env.AZURE_AD_REDIRECT_URI ?? `${origin}/api/auth/microsoft/callback`;
   const state = crypto.randomUUID();
